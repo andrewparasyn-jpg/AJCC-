@@ -38,7 +38,7 @@ h2{font-size:1.12rem;margin-bottom:12px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>AJCC Cancer Stager</h1><p>Thyroid, Breast, Sarcoma (Extremity &amp; Retroperitoneal), H&amp;N, NMSC, Melanoma, PPGL &amp; Salivary</p></header>
+<header><h1>AJCC Cancer Stager</h1><p>Thyroid, Breast, Sarcoma (Extremity &amp; RP), H&amp;N, NMSC, Melanoma, PPGL &amp; Salivary</p></header>
 <div class="card"><div class="bar"><div class="fill" id="fill"></div></div><div id="app">Loading...</div></div>
 <div class="disc"><strong>Educational Tool Only:</strong> Survival estimates are population averages, not individual predictions. Confirm exact staging, subtypes, and biomarkers with pathology and oncology teams.</div>
 </div>
@@ -229,21 +229,79 @@ const D={
   ],calc:a=>a.M!=="M0"?"Stage IV":a.N==="N1"?"Stage III":a.T==="T3"?"Stage III":a.T==="T2"?"Stage II":"Stage I",
   prog:{"Stage I":["~80-90%+ (10-yr OS)","Indolent localized behavior."],"Stage II":["~75-85% (10-yr OS)","Monitor catecholamines/genetics."],"Stage III":["~55-65% (10-yr OS)","Regional/local invasion."],"Stage IV":["~20-35% (10-yr OS)","Metastatic; SDHB/genetics matter."]},
   note:"PPGL TNM & genetics (e.g., SDHB) guide surveillance; ~10-yr OS context shown."},
-  salivary:{name:"Salivary Gland",sub:"Major/Minor + Subtypes (AJCC 8th)",qs:[
-    {id:"Sub",title:"Gland & Histology Subtype",opts:[
-      {c:"Parotid-MEC",l:"Parotid - Mucoepidermoid",d:"Most common major gland Ca"},
-      {c:"Parotid-ACC",l:"Parotid - Adenoid Cystic",d:"Perineural / late relapse"},
-      {c:"Submand-SDC",l:"Submandibular - Salivary Duct",d:"Higher-risk subtype"},
-      {c:"Subling-Minor",l:"Sublingual / Minor Gland",d:"Higher proportion malignant"}
+  salivary:{name:"Salivary Gland",sub:"Major (AJCC 8th Ch. 8) & Minor Subtypes + Grade/ENE",qs:[
+    {id:"Gland",title:"Gland Category",opts:[
+      {c:"Parotid",l:"Parotid Gland (Major)",d:"~70-80% of tumors; facial nerve (CN VII) risk"},
+      {c:"Submandibular",l:"Submandibular Gland (Major)",d:"~50% malignant; lingual/hypoglossal/CN VII risk"},
+      {c:"Sublingual",l:"Sublingual Gland (Major)",d:"Highest proportion malignant (~80-90%)"},
+      {c:"Minor",l:"Minor Salivary Gland",d:"Palate/sinus/oral; staged by site of origin"}
     ]},
-    ...qTNM(
-      [{c:"Tis",l:"Tis In situ",d:"Ductal CIS"},{c:"T1",l:"T1 <=2cm",d:"No extraparenchymal ext."},{c:"T2",l:"T2 >2-4cm",d:"No extraparenchymal ext."},{c:"T3",l:"T3 >4cm or ext.",d:"Soft tissue / minor ext."},{c:"T4a",l:"T4a Moderately adv.",d:"Skin/mandible/ear/VII nerve"},{c:"T4b",l:"T4b Very adv.",d:"Skull base/pterygoid/carotid"}],
-      [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 1 ipsi <=3cm ENE-",d:"Single node"},{c:"N2",l:"N2 >3-6cm/multi/ENE+",d:"Regional nodes"},{c:"N3",l:"N3 >6cm or ENE+",d:"Advanced nodal"}],
-      [{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Distant",d:"Metastatic"}]
-    )
-  ],calc:a=>a.M==="M1"?"Stage IVC":(a.T==="T4b"||a.N==="N3")?"Stage IVB":(a.T==="T4a"||a.N==="N2")?"Stage IVA":(a.T==="Tis"&&a.N==="N0")?"Stage 0":(a.T==="T3"||a.T==="T4a"||a.N==="N1"||a.N==="N2")?"Stage III":a.T==="T2"?"Stage II":"Stage I",
-  prog:{"Stage 0":["~95%+","In situ."],"Stage I":["~85-95%","Low-grade/small."],"Stage II":["~75-85%","Subtype/grade dependent."],"Stage III":["~55-70%","Regional/soft-tissue ext."],"Stage IVA":["~35-50%","Facial nerve/bone/multi-node."],"Stage IVB":["~20-35%","Skull base/carotid/N3."],"Stage IVC":["~15-25%","Distant spread."]},
-  note:"AJCC 8th major salivary gland grouping; grade & perineural invasion heavily affect outcomes."}
+    {id:"Histo",title:"Histology Subtype",opts:[
+      {c:"MEC",l:"Mucoepidermoid Carcinoma",d:"Most common salivary malignancy; grade-driven"},
+      {c:"ACC",l:"Adenoid Cystic Carcinoma",d:"Strong perineural invasion; late distant relapse"},
+      {c:"SDC",l:"Salivary Duct Carcinoma",d:"High-grade; test AR, HER2, BRAF/RET"},
+      {c:"Acinic",l:"Acinic Cell Carcinoma",d:"Usually low/intermediate; dedifferentiation rare"},
+      {c:"PACA",l:"Polymorphous Adenocarcinoma",d:"Most common in minor glands (palate)"},
+      {c:"Other-SG",l:"Other Salivary Histology",d:"Secretory (ETV6), carcinoma ex PA, myoepithelial"}
+    ]},
+    {id:"Grade",title:"Histologic Grade",opts:[
+      {c:"Low",l:"Low Grade",d:"Indolent local behavior"},
+      {c:"Int",l:"Intermediate Grade",d:"Moderate recurrence risk"},
+      {c:"High",l:"High Grade",d:"PORT & systemic molecular workup favored"}
+    ]},
+    {id:"MinorSite",when:a=>a.Gland==="Minor",title:"Minor Gland Anatomic Site (for site-based staging)",opts:[
+      {c:"Palate-Oral",l:"Hard Palate / Oral Cavity",d:"Uses Oral Cavity AJCC (incl. DOI/bone)"},
+      {c:"Oroph-Minor",l:"Base of Tongue / Tonsil",d:"Check p16/HPV status"},
+      {c:"Sinonasal",l:"Nasal Cavity / Paranasal Sinus",d:"Skull base/orbit proximity"}
+    ]},
+    {id:"T",when:a=>a.Gland!=="Minor",title:"Primary Tumor (T - Major Salivary)",opts:[
+      {c:"Tis",l:"Tis In situ",d:"Ductal CIS"},
+      {c:"T1",l:"T1 <=2cm",d:"No extraparenchymal extension"},
+      {c:"T2",l:"T2 >2-4cm",d:"No extraparenchymal extension"},
+      {c:"T3",l:"T3 >4cm or ext.",d:"Macroscopic soft-tissue extension"},
+      {c:"T4a",l:"T4a Moderately adv.",d:"Skin, mandible, ear canal, or facial nerve (CN VII)"},
+      {c:"T4b",l:"T4b Very adv.",d:"Skull base, pterygoid plates, or carotid encasement"}
+    ]},
+    {id:"N",when:a=>a.Gland!=="Minor",title:"Regional Nodes (N - AJCC 8th ENE-aware)",opts:[
+      {c:"N0",l:"N0 None",d:"No regional nodal metastasis"},
+      {c:"N1",l:"N1 <=3cm ENE-",d:"Single ipsilateral node <=3cm"},
+      {c:"N2a",l:"N2a >3-6cm ENE-",d:"Single ipsilateral node >3-6cm"},
+      {c:"N2b",l:"N2b Multi ipsi <=6cm ENE-",d:"Multiple ipsilateral nodes"},
+      {c:"N2c",l:"N2c Bilat/contra <=6cm ENE-",d:"Bilateral or contralateral nodes"},
+      {c:"N3a",l:"N3a >6cm ENE-",d:"Bulky node >6cm"},
+      {c:"N3b",l:"N3b Any ENE+",d:"Extranodal extension present"}
+    ]},
+    {id:"M",when:a=>a.Gland!=="Minor",title:"Distant Metastasis (M)",opts:[
+      {c:"M0",l:"M0 None",d:"No distant metastasis"},
+      {c:"M1",l:"M1 Distant",d:"Lung, bone, liver, or other"}
+    ]},
+    {id:"PNI",title:"Perineural / CN VII Status",opts:[
+      {c:"PNI-",l:"No PNI / CN VII intact",d:"No nerve invasion noted"},
+      {c:"PNI+",l:"PNI or CN VII+",d:"Higher local relapse; discuss PORT"}
+    ]}
+  ],calc:a=>{
+    if(a.Gland==="Minor")return"Site-Specific ("+a.MinorSite+")";
+    if(a.M==="M1")return"Stage IVC";
+    if(a.T==="T4b"||a.N==="N3a"||a.N==="N3b")return"Stage IVB";
+    if(a.T==="T4a"||a.N==="N2a"||a.N==="N2b"||a.N==="N2c")return"Stage IVA";
+    if(a.T==="Tis"&&a.N==="N0")return"Stage 0";
+    if(a.T==="T3"||a.N==="N1")return"Stage III";
+    if(a.T==="T2")return"Stage II";
+    return"Stage I";
+  },
+  prog:{
+    "Stage 0":["~95%+","In situ."],
+    "Stage I":["~85-95%","Localized low/intermediate-grade outlook."],
+    "Stage II":["~70-85%","Grade & PNI/margin status matter."],
+    "Stage III":["~55-70%","T3 or N1 regional disease; PORT often considered."],
+    "Stage IVA":["~35-50%","T4a (CN VII/bone/skin) or N2 nodal disease."],
+    "Stage IVB":["~20-35%","Skull base/carotid or N3/ENE+ disease."],
+    "Stage IVC":["~15-25%","Metastatic; ACC can have prolonged indolent courses."],
+    "Site-Specific (Palate-Oral)":["Varies by T/DOI","Staged via Oral Cavity AJCC chapter."],
+    "Site-Specific (Oroph-Minor)":["Varies by HPV/T/N","Staged via Oropharyngeal AJCC chapter."],
+    "Site-Specific (Sinonasal)":["Varies by T/N","Staged via Nasal Cavity/Paranasal Sinus chapter."]
+  },
+  note:"AJCC 8th major salivary staging (Ch. 8) incorporates ENE into N2/N3. Minor salivary tumors are staged by anatomic site. High-grade/SDC tumors warrant AR, HER2, and molecular profiling."}
 };
 const s={k:null,i:0,a:{}};
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
