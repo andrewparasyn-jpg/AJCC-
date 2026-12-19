@@ -38,7 +38,7 @@ h2{font-size:1.12rem;margin-bottom:12px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>AJCC Cancer Stager</h1><p>9 Sites &bull; Biomarkers, Melanoma IIIA-D, NMSC N2/N3, Paraganglioma &amp; Salivary</p></header>
+<header><h1>AJCC Cancer Stager</h1><p>Thyroid (DTC/MTC/ATC), Breast, Sarcoma, H&amp;N, NMSC, Melanoma, PPGL &amp; Salivary</p></header>
 <div class="card"><div class="bar"><div class="fill" id="fill"></div></div><div id="app">Loading...</div></div>
 <div class="disc"><strong>Educational Tool Only:</strong> Survival estimates are population averages, not individual predictions. Confirm exact staging, subtypes, and biomarkers with pathology and oncology teams.</div>
 </div>
@@ -47,16 +47,51 @@ h2{font-size:1.12rem;margin-bottom:12px}
 const app=document.getElementById("app"),fill=document.getElementById("fill");
 const qTNM=(t,n,m)=>[{id:"T",title:"Primary Tumor (T)",opts:t},{id:"N",title:"Regional Nodes (N)",opts:n},{id:"M",title:"Distant Metastasis (M)",opts:m}];
 const D={
-  thyroid:{name:"Thyroid Cancer",sub:"Differentiated (AJCC 8th)",qs:[
-    {id:"Age",title:"Age at Diagnosis",opts:[{c:"u55",l:"Under 55",d:"Stage I or II"},{c:"55p",l:"55 or older",d:"Stage I-IVB"}]},
+  thyroid:{name:"Thyroid Cancer",sub:"DTC, Medullary (MTC) & Anaplastic (ATC)",qs:[
+    {id:"Sub",title:"Thyroid Subtype",opts:[
+      {c:"DTC",l:"Differentiated (DTC)",d:"Papillary / follicular / oncocytic"},
+      {c:"MTC",l:"Medullary (MTC)",d:"Calcitonin / RET-associated"},
+      {c:"ATC",l:"Anaplastic (Undifferentiated)",d:"All cases are Stage IV"}
+    ]},
+    {id:"Age",title:"Age (used for DTC only)",opts:[{c:"u55",l:"Under 55",d:"DTC Stage I or II"},{c:"55p",l:"55 or older",d:"DTC Stage I-IVB"}]},
     ...qTNM(
-      [{c:"T1",l:"T1 <=2cm",d:"Thyroid"},{c:"T2",l:"T2 >2-4cm",d:"Thyroid"},{c:"T3a",l:"T3a >4cm",d:"Thyroid"},{c:"T3b",l:"T3b Strap muscle",d:"Gross invasion"},{c:"T4a",l:"T4a Neck",d:"Larynx/trachea/RLN"},{c:"T4b",l:"T4b Spine/vessels",d:"Encasing vessels"}],
+      [{c:"T1",l:"T1 <=2cm",d:"Intrathyroidal"},{c:"T2",l:"T2 >2-4cm",d:"Intrathyroidal"},{c:"T3a",l:"T3a >4cm",d:"Intrathyroidal"},{c:"T3b",l:"T3b Strap muscle",d:"Gross invasion"},{c:"T4a",l:"T4a Neck",d:"Larynx/trachea/esoph./RLN"},{c:"T4b",l:"T4b Spine/vessels",d:"Prevertebral/carotid"}],
       [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1a",l:"N1a Central",d:"Level VI/VII"},{c:"N1b",l:"N1b Lateral",d:"Level I-V/retropharyngeal"}],
       [{c:"M0",l:"M0 None",d:"No distant spread"},{c:"M1",l:"M1 Distant",d:"Lung/bone/other"}]
     )
-  ],calc:a=>a.Age==="u55"?(a.M==="M1"?"Stage II":"Stage I"):a.M==="M1"?"Stage IVB":a.T==="T4b"?"Stage IVA":a.T==="T4a"?"Stage III":(a.T==="T3a"||a.T==="T3b"||a.N!=="N0")?"Stage II":"Stage I",
-  prog:{"Stage I":["~98-99%+","Very favorable."],"Stage II":["~95-98% (<55) / ~85-95% (55+)","Generally strong outlook."],"Stage III":["~70-85%","Resection & RAI matter."],"Stage IVA":["~50-70%","Multimodal care."],"Stage IVB":["~35-55%","Varies by site & genetics."]},
-  note:"Differentiated thyroid baseline; medullary/anaplastic differ."},
+  ],calc:a=>{
+    if(a.Sub==="ATC"){
+      if(a.M==="M1")return"ATC Stage IVC";
+      if(a.N==="N0"&&(a.T==="T1"||a.T==="T2"||a.T==="T3a"))return"ATC Stage IVA";
+      return"ATC Stage IVB";
+    }
+    if(a.Sub==="MTC"){
+      if(a.M==="M1")return"MTC Stage IVC";
+      if(a.T==="T4b")return"MTC Stage IVB";
+      if(a.T==="T4a"||a.N==="N1b")return"MTC Stage IVA";
+      if(a.N==="N1a")return"MTC Stage III";
+      if(a.T==="T2"||a.T==="T3a"||a.T==="T3b")return"MTC Stage II";
+      return"MTC Stage I";
+    }
+    return a.Age==="u55"?(a.M==="M1"?"Stage II":"Stage I"):a.M==="M1"?"Stage IVB":a.T==="T4b"?"Stage IVA":a.T==="T4a"?"Stage III":(a.T==="T3a"||a.T==="T3b"||a.N!=="N0")?"Stage II":"Stage I";
+  },
+  prog:{
+    "Stage I":["~98-99%+","DTC localized/younger age."],
+    "Stage II":["~95-98% (<55) / ~85-95% (55+)","DTC generally favorable."],
+    "Stage III":["~70-85%","DTC T4a; surgery & RAI."],
+    "Stage IVA":["~50-70%","DTC T4b; multimodal care."],
+    "Stage IVB":["~35-55%","DTC distant spread."],
+    "MTC Stage I":["~95%+","Localized medullary thyroid cancer."],
+    "MTC Stage II":["~90-95%","Node-negative MTC >2 cm."],
+    "MTC Stage III":["~80-90%","Central neck node involvement (N1a)."],
+    "MTC Stage IVA":["~60-75%","Lateral nodes (N1b) or T4a extension."],
+    "MTC Stage IVB":["~40-55%","T4b local invasion."],
+    "MTC Stage IVC":["~25-40%","Distant metastasis; RET/TKI therapies matter."],
+    "ATC Stage IVA":["~25-35% (1-yr) / ~10-20% (5-yr)","Intrathyroidal ATC; urgent multimodal therapy."],
+    "ATC Stage IVB":["~10-20% (1-yr) / <10% (5-yr)","Locally advanced/nodal ATC; test BRAF V600E."],
+    "ATC Stage IVC":["~5-15% (1-yr) / <5% (5-yr)","Distant spread; urgent molecular testing (e.g. BRAF)."]
+  },
+  note:"AJCC 8th Edition. DTC uses the Age <55 vs >=55 split; MTC and ATC do not."},
   breast:{name:"Breast Cancer",sub:"AJCC 8th + ER/PR/HER2/Grade",qs:[
     ...qTNM(
       [{c:"Tis",l:"Tis In situ",d:"DCIS/Paget"},{c:"T1",l:"T1 <=2cm",d:"<=20mm"},{c:"T2",l:"T2 >2-5cm",d:"20-50mm"},{c:"T3",l:"T3 >5cm",d:">50mm"},{c:"T4",l:"T4 Wall/skin",d:"Chest wall/inflammatory"}],
