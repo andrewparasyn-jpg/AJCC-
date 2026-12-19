@@ -30,8 +30,9 @@ h2{font-size:1.12rem;margin-bottom:12px}
 .badge{display:inline-block;background:#0f172a;color:#fff;font-family:monospace;font-size:.85rem;padding:5px 10px;border-radius:8px;margin-top:6px}
 .prog{background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:12px;padding:12px 14px;margin-bottom:12px}
 .prog .t{font-size:.72rem;font-weight:700;text-transform:uppercase;color:#166534}
-.prog .r{font-size:1.15rem;font-weight:800;color:#14532d;margin:2px 0}
+.prog .r{font-size:1.12rem;font-weight:800;color:#14532d;margin:3px 0}
 .prog .d{font-size:.84rem;color:#166534;line-height:1.35}
+.prog .m{font-size:.75rem;color:#15803d;margin-top:6px;line-height:1.3}
 .note{font-size:.84rem;color:#334155;line-height:1.4;margin-bottom:10px}
 .disc{font-size:.76rem;color:#dc2626;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;line-height:1.35}
 </style>
@@ -93,25 +94,25 @@ const D={
     return pfx+base;
   },
   prog:{
-    "Stage I":["~98-99%+","DTC localized/younger age."],
-    "Stage II":["~95-98% (<55) / ~85-95% (55+)","DTC generally favorable."],
-    "Stage III":["~70-85%","DTC T4a; surgery & RAI."],
-    "Stage IVA":["~50-70%","DTC T4b; multimodal care."],
-    "Stage IVB":["~35-55%","DTC distant spread."],
-    "Oncocytic Stage I":["~95-98%","Localized oncocytic carcinoma; angioinvasion matters."],
-    "Oncocytic Stage II":["~80-92%","Watch margin/vascular invasion & RAI avidity."],
-    "Oncocytic Stage III":["~60-75%","T4a extension; surgical control key."],
-    "Oncocytic Stage IVA":["~40-60%","T4b invasion; multimodal care."],
-    "Oncocytic Stage IVB":["~25-45%","Distant spread; assess FDG-PET & molecular targets."],
-    "MTC Stage I":["~95%+","Localized medullary thyroid cancer."],
-    "MTC Stage II":["~90-95%","Node-negative MTC >2 cm."],
-    "MTC Stage III":["~80-90%","Central neck node involvement (N1a)."],
-    "MTC Stage IVA":["~60-75%","Lateral nodes (N1b) or T4a extension."],
-    "MTC Stage IVB":["~40-55%","T4b local invasion."],
-    "MTC Stage IVC":["~25-40%","Distant metastasis; RET/TKI therapies matter."],
-    "ATC Stage IVA":["~25-35% (1-yr) / ~10-20% (5-yr)","Intrathyroidal ATC; urgent multimodal therapy."],
-    "ATC Stage IVB":["~10-20% (1-yr) / <10% (5-yr)","Locally advanced/nodal ATC; test BRAF V600E."],
-    "ATC Stage IVC":["~5-15% (1-yr) / <5% (5-yr)","Distant spread; urgent molecular testing (e.g. BRAF)."]
+    "Stage I":["~98-99%+ 5-year survival","DTC localized/younger age."],
+    "Stage II":["~95-98% (<55) / ~85-95% (55+) 5-year survival","DTC generally favorable."],
+    "Stage III":["~70-85% 5-year survival","DTC T4a; surgery & RAI."],
+    "Stage IVA":["~50-70% 5-year survival","DTC T4b; multimodal care."],
+    "Stage IVB":["~35-55% 5-year survival","DTC distant spread."],
+    "Oncocytic Stage I":["~95-98% 5-year survival","Localized oncocytic carcinoma; angioinvasion matters."],
+    "Oncocytic Stage II":["~80-92% 5-year survival","Watch margin/vascular invasion & RAI avidity."],
+    "Oncocytic Stage III":["~60-75% 5-year survival","T4a extension; surgical control key."],
+    "Oncocytic Stage IVA":["~40-60% 5-year survival","T4b invasion; multimodal care."],
+    "Oncocytic Stage IVB":["~25-45% 5-year survival","Distant spread; assess FDG-PET & molecular targets."],
+    "MTC Stage I":["~95%+ 5-year survival","Localized medullary thyroid cancer."],
+    "MTC Stage II":["~90-95% 5-year survival","Node-negative MTC >2 cm."],
+    "MTC Stage III":["~80-90% 5-year survival","Central neck node involvement (N1a)."],
+    "MTC Stage IVA":["~60-75% 5-year survival","Lateral nodes (N1b) or T4a extension."],
+    "MTC Stage IVB":["~40-55% 5-year survival","T4b local invasion."],
+    "MTC Stage IVC":["~25-40% 5-year survival","Distant metastasis; RET/TKI therapies matter."],
+    "ATC Stage IVA":["~25-35% 1-year · ~10-20% 5-year survival","Intrathyroidal ATC; urgent multimodal therapy."],
+    "ATC Stage IVB":["~10-20% 1-year · <10% 5-year survival","Locally advanced/nodal ATC; test BRAF V600E."],
+    "ATC Stage IVC":["~5-15% 1-year · <5% 5-year survival","Distant spread; urgent molecular testing (e.g. BRAF)."]
   },
   note:"AJCC 8th Edition. Oncocytic (formerly Hurthle cell) uses the follicular/DTC age cutoff but can show reduced RAI avidity. For MTC, Calcitonin & RET guide workup, germline MEN2 counseling, and targeted therapy."},
   breast:{name:"Breast Cancer",sub:"AJCC 8th + ER/PR/HER2/Grade",qs:[
@@ -134,7 +135,7 @@ const D={
     if(h2&&s==="Stage IIIA")return"Stage IIB/IIIA (HER2+)";
     return s;
   },
-  prog:{"Stage 0":["~99%+","Non-invasive."],"Stage IA":["~98-99%","Early invasive."],"Stage IA/IB (Biomarker-adj.)":["~94-98%","HR+/HER2- low-grade shift."],"Stage IIA":["~90-95%","Subtype-guided therapy."],"Stage IIB":["~85-90%","Favorable outlook."],"Stage IIB/IIIA (HER2+)":["~80-90%","HER2-targeted benefit."],"Stage IIIA":["~75-85%","Neoadjuvant/adjuvant."],"Stage IIIB":["~65-75%","Local/regional."],"Stage IIIB (Biomarker-adj.)":["~45-65%","Higher early recurrence risk."],"Stage IIIC":["~55-65%","Extensive nodal."],"Stage IV":["~30-35%","Varies by HR/HER2/ADC."]},
+  prog:{"Stage 0":["~99%+ 5-year survival","Non-invasive."],"Stage IA":["~98-99% 5-year survival","Early invasive."],"Stage IA/IB (Biomarker-adj.)":["~94-98% 5-year survival","HR+/HER2- low-grade shift."],"Stage IIA":["~90-95% 5-year survival","Subtype-guided therapy."],"Stage IIB":["~85-90% 5-year survival","Favorable outlook."],"Stage IIB/IIIA (HER2+)":["~80-90% 5-year survival","HER2-targeted benefit."],"Stage IIIA":["~75-85% 5-year survival","Neoadjuvant/adjuvant."],"Stage IIIB":["~65-75% 5-year survival","Local/regional."],"Stage IIIB (Biomarker-adj.)":["~45-65% 5-year survival","Higher early recurrence risk."],"Stage IIIC":["~55-65% 5-year survival","Extensive nodal."],"Stage IV":["~30-35% 5-year survival","Varies by HR/HER2/ADC."]},
   note:"Simplified AJCC 8th biomarker shift; verify exact prognostic table & genomics."},
   sarcoma:{name:"Soft Tissue Sarcoma",sub:"Trunk/Extremities + Histology (AJCC 8th)",qs:[
     {id:"Histo",title:"Histology Subtype",opts:[
@@ -151,7 +152,7 @@ const D={
     ),
     {id:"G",title:"Grade (FNCLCC)",opts:[{c:"G1",l:"G1 Low",d:"Well-diff"},{c:"G2",l:"G2 Interm.",d:"Moderately diff"},{c:"G3",l:"G3 High",d:"Poorly diff"}]}
   ],calc:a=>(a.M==="M1"||a.N==="N1")?"Stage IV":a.G==="G1"?(a.T==="T1"?"Stage IA":"Stage IB"):a.T==="T1"?"Stage II":a.T==="T2"?"Stage IIIA":"Stage IIIB",
-  prog:{"Stage IA":["~90%+","Low metastatic risk."],"Stage IB":["~80-85%","Watch local control."],"Stage II":["~70-75%","Margins/RT key."],"Stage IIIA":["~55-65%","Multimodal care."],"Stage IIIB":["~40-55%","Higher distant risk."],"Stage IV":["~15-25%","Subtype-dependent."]},
+  prog:{"Stage IA":["~90%+ 5-year survival","Low metastatic risk."],"Stage IB":["~80-85% 5-year survival","Watch local control."],"Stage II":["~70-75% 5-year survival","Margins/RT key."],"Stage IIIA":["~55-65% 5-year survival","Multimodal care."],"Stage IIIB":["~40-55% 5-year survival","Higher distant risk."],"Stage IV":["~15-25% 5-year survival","Subtype-dependent."]},
   note:"Trunk/extremity sarcoma baseline; histology subtype and FNCLCC grade strongly shape systemic and radiation strategy."},
   retro_sarcoma:{name:"Retroperitoneal Sarcoma",sub:"AJCC 8th Ch. 44 + Histology (N1 -> IIIB)",qs:[
     {id:"Histo",title:"Histology Subtype",opts:[
@@ -173,12 +174,12 @@ const D={
     return a.T==="T1"?"Stage II":a.T==="T2"?"Stage IIIA":"Stage IIIB";
   },
   prog:{
-    "Stage IA":["~65-70% (5-yr OS)","Low-grade localized; margin control matters."],
-    "Stage IB":["~60-65% (5-yr OS)","Low-grade larger tumor; local recurrence is main risk."],
-    "Stage II":["~45-50% (5-yr OS)","Higher-grade <=5cm."],
-    "Stage IIIA":["~45-55% (5-yr OS)","Higher-grade >5-10cm."],
-    "Stage IIIB":["~35-45% (5-yr OS)","Large high-grade or N1 regional disease."],
-    "Stage IV":["~10-15% (5-yr OS)","Metastatic; histology subtype (e.g., LPS, LMS) drives care."]
+    "Stage IA":["~65-70% 5-year survival","Low-grade localized; margin control matters."],
+    "Stage IB":["~60-65% 5-year survival","Low-grade larger tumor; local recurrence is main risk."],
+    "Stage II":["~45-50% 5-year survival","Higher-grade <=5cm."],
+    "Stage IIIA":["~45-55% 5-year survival","Higher-grade >5-10cm."],
+    "Stage IIIB":["~35-45% 5-year survival","Large high-grade or N1 regional disease."],
+    "Stage IV":["~10-15% 5-year survival","Metastatic; histology subtype (e.g., LPS, LMS) drives care."]
   },
   note:"AJCC 8th RP STS: N1M0 is Stage IIIB (unlike extremity N1M0 -> Stage IV). En-bloc resection (R0/R1 vs R2 margins) and histology drive outcomes."},
   headneck:{name:"Head & Neck (non-HPV)",sub:"Oral/Larynx baseline (AJCC 8th)",qs:qTNM(
@@ -186,21 +187,21 @@ const D={
     [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 <=3cm",d:"1 ipsi"},{c:"N2",l:"N2 >3-6/multi",d:"Nodes"},{c:"N3",l:"N3 >6cm/ENE",d:"Advanced"}],
     [{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Distant",d:"Metastatic"}]
   ),calc:a=>a.M==="M1"?"Stage IVC":(a.T==="T4b"||a.N==="N3")?"Stage IVB":(a.T==="T4a"||a.N==="N2")?"Stage IVA":(a.T==="Tis"&&a.N==="N0")?"Stage 0":(a.T==="T3"||a.N==="N1")?"Stage III":a.T==="T2"?"Stage II":"Stage I",
-  prog:{"Stage 0":["~90%+","In situ."],"Stage I":["~80-90%","Early."],"Stage II":["~70-80%","Moderate."],"Stage III":["~55-65%","Regional."],"Stage IVA":["~40-55%","Multimodal."],"Stage IVB":["~25-35%","Very advanced."],"Stage IVC":["~15-25%","Metastatic."]},
+  prog:{"Stage 0":["~90%+ 5-year survival","In situ."],"Stage I":["~80-90% 5-year survival","Early."],"Stage II":["~70-80% 5-year survival","Moderate."],"Stage III":["~55-65% 5-year survival","Regional."],"Stage IVA":["~40-55% 5-year survival","Multimodal."],"Stage IVB":["~25-35% 5-year survival","Very advanced."],"Stage IVC":["~15-25% 5-year survival","Metastatic."]},
   note:"HPV/p16-positive oropharyngeal cancers use a separate staging system."},
   oroph_hpv:{name:"Head & Neck (HPV+)",sub:"p16+ Oropharyngeal (AJCC 8th)",qs:qTNM(
     [{c:"T0",l:"T0 Unknown primary",d:"p16+ node only"},{c:"T1",l:"T1 <=2cm",d:"Oropharynx"},{c:"T2",l:"T2 >2-4cm",d:"Oropharynx"},{c:"T3",l:"T3 >4cm/epiglottis",d:"Lingual surface"},{c:"T4",l:"T4 Deep invasion",d:"Larynx/tongue/bone"}],
     [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 Ipsi <=6cm",d:"1+ ipsilateral"},{c:"N2",l:"N2 Contra/bilat <=6cm",d:"No node >6cm"},{c:"N3",l:"N3 Any node >6cm",d:"Bulky node"}],
     [{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Distant",d:"Metastatic"}]
   ),calc:a=>a.M==="M1"?"Stage IV":(a.T==="T4"||a.N==="N3")?"Stage III":((a.T==="T3"&&(a.N==="N0"||a.N==="N1"))||(a.N==="N2"&&a.T!=="T4"))?"Stage II":"Stage I",
-  prog:{"Stage I":["~90%+","Very favorable HPV+ biology."],"Stage II":["~80-88%","Generally strong outlook."],"Stage III":["~70-80%","T4 or bulky >6cm node."],"Stage IV":["~35-50%","Distant metastasis."]},
+  prog:{"Stage I":["~90%+ 5-year survival","Very favorable HPV+ biology."],"Stage II":["~80-88% 5-year survival","Generally strong outlook."],"Stage III":["~70-80% 5-year survival","T4 or bulky >6cm node."],"Stage IV":["~35-50% 5-year survival","Distant metastasis."]},
   note:"AJCC 8th clinical staging for HPV/p16+ oropharyngeal carcinoma."},
   nmsc:{name:"Non-Melanoma Skin (SCC/BCC)",sub:"Head & Neck (AJCC 8th)",qs:qTNM(
     [{c:"T1",l:"T1 <=2cm",d:"No high-risk features"},{c:"T2",l:"T2 >2-4cm",d:"No high-risk features"},{c:"T3",l:"T3 >=4cm/deep/PNI",d:"Minor erosion or >6mm"},{c:"T4a",l:"T4a Bone/marrow",d:"Gross cortical"},{c:"T4b",l:"T4b Skull base",d:"Foraminal/base"}],
     [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 1 ipsi <=3cm ENE-",d:"Single node"},{c:"N2a",l:"N2a 1 ipsi >3-6cm ENE-",d:"Single node"},{c:"N2b",l:"N2b Multi ipsi <=6cm ENE-",d:"Multiple nodes"},{c:"N2c",l:"N2c Bilat/contra <=6cm ENE-",d:"Contralateral"},{c:"N3a",l:"N3a >6cm ENE-",d:"Bulky node"},{c:"N3b",l:"N3b Any ENE+",d:"Extranodal extension"}],
     [{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Distant",d:"Metastatic"}]
   ),calc:a=>(a.M==="M1"||a.T==="T4a"||a.T==="T4b"||a.N==="N2a"||a.N==="N2b"||a.N==="N2c"||a.N==="N3a"||a.N==="N3b")?"Stage IV":(a.T==="T3"||a.N==="N1")?"Stage III":a.T==="T2"?"Stage II":"Stage I",
-  prog:{"Stage I":["~95%+","High cure rate."],"Stage II":["~85-95%","Monitor margins."],"Stage III":["~60-80%","Deep/nodal disease."],"Stage IV":["~30-55%","Multidisciplinary care."]},
+  prog:{"Stage I":["~95%+ 5-year survival","High cure rate."],"Stage II":["~85-95% 5-year survival","Monitor margins."],"Stage III":["~60-80% 5-year survival","Deep/nodal disease."],"Stage IV":["~30-55% 5-year survival","Multidisciplinary care."]},
   note:"BCC rarely metastasizes; formal TNM mainly applies to head & neck cSCC/advanced BCC."},
   melanoma:{name:"Cutaneous Melanoma",sub:"AJCC 8th (Stage IIIA-IIID)",qs:[
     {id:"T",title:"Breslow Thickness",opts:[{c:"Tis",l:"Tis In situ",d:"Epidermis"},{c:"T1",l:"T1 <=1.0mm",d:"Thin"},{c:"T2",l:"T2 >1.0-2.0mm",d:"Intermediate"},{c:"T3",l:"T3 >2.0-4.0mm",d:"Thick"},{c:"T4",l:"T4 >4.0mm",d:"Very thick"}]},
@@ -217,7 +218,7 @@ const D={
     if(tHigh&&(n==="N3a"||n==="N3b"||n==="N3c"))return"Stage IIID";
     return"Stage IIIC";
   },
-  prog:{"Stage 0":["~99%+","In situ."],"Stage IA":["~98-99%","Thin."],"Stage IB":["~95-97%","Favorable."],"Stage IIA":["~90-94%","Intermediate."],"Stage IIB":["~85-87%","Higher risk."],"Stage IIC":["~80-82%","Thick ulcerated."],"Stage IIIA":["~88-93%","Low-volume occult."],"Stage IIIB":["~77-83%","Intermediate nodal."],"Stage IIIC":["~60-69%","Higher-risk regional."],"Stage IIID":["~30-35%","Thick ulcerated + N3."],"Stage IV":["~30-35%","IO improves survival."]},
+  prog:{"Stage 0":["~99%+ 5-year survival","In situ."],"Stage IA":["~98-99% 5-year survival","Thin."],"Stage IB":["~95-97% 5-year survival","Favorable."],"Stage IIA":["~90-94% 5-year survival","Intermediate."],"Stage IIB":["~85-87% 5-year survival","Higher risk."],"Stage IIC":["~80-82% 5-year survival","Thick ulcerated."],"Stage IIIA":["~88-93% 5-year survival","Low-volume occult."],"Stage IIIB":["~77-83% 5-year survival","Intermediate nodal."],"Stage IIIC":["~60-69% 5-year survival","Higher-risk regional."],"Stage IIID":["~30-35% 5-year survival","Thick ulcerated + N3."],"Stage IV":["~30-35% 5-year survival","IO improves survival."]},
   note:"AJCC 8th pathologic Stage IIIA-IIID matrix."},
   paraganglioma:{name:"Paraganglioma / PPGL",sub:"Neuroendocrine TNM (AJCC)",qs:[
     {id:"Site",title:"Subtype / Origin",opts:[{c:"Symp",l:"Sympathetic / Pheo",d:"Adrenal or retroperitoneal/pelvic"},{c:"Para",l:"Head & Neck (Parasymp.)",d:"Carotid body, glomus, vagal"}]},
@@ -227,8 +228,8 @@ const D={
       [{c:"M0",l:"M0 None",d:"No distant spread"},{c:"M1a",l:"M1a Bone only",d:"Osseous metastases"},{c:"M1b",l:"M1b Viscera/LN",d:"Other distant sites"}]
     )
   ],calc:a=>a.M!=="M0"?"Stage IV":a.N==="N1"?"Stage III":a.T==="T3"?"Stage III":a.T==="T2"?"Stage II":"Stage I",
-  prog:{"Stage I":["~80-90%+ (10-yr OS)","Indolent localized behavior."],"Stage II":["~75-85% (10-yr OS)","Monitor catecholamines/genetics."],"Stage III":["~55-65% (10-yr OS)","Regional/local invasion."],"Stage IV":["~20-35% (10-yr OS)","Metastatic; SDHB/genetics matter."]},
-  note:"PPGL TNM & genetics (e.g., SDHB) guide surveillance; ~10-yr OS context shown."},
+  prog:{"Stage I":["~80-90%+ 10-year survival","Indolent localized behavior."],"Stage II":["~75-85% 10-year survival","Monitor catecholamines/genetics."],"Stage III":["~55-65% 10-year survival","Regional/local invasion."],"Stage IV":["~20-35% 10-year survival","Metastatic; SDHB/genetics matter."]},
+  note:"PPGL TNM & genetics (e.g., SDHB) guide surveillance; 10-year overall survival context shown."},
   salivary:{name:"Salivary Gland",sub:"Major (AJCC 8th Ch. 8) & Minor Subtypes + Grade/ENE",qs:[
     {id:"Gland",title:"Gland Category",opts:[
       {c:"Parotid",l:"Parotid Gland (Major)",d:"~70-80% of tumors; facial nerve (CN VII) risk"},
@@ -290,16 +291,16 @@ const D={
     return"Stage I";
   },
   prog:{
-    "Stage 0":["~95%+","In situ."],
-    "Stage I":["~85-95%","Localized low/intermediate-grade outlook."],
-    "Stage II":["~70-85%","Grade & PNI/margin status matter."],
-    "Stage III":["~55-70%","T3 or N1 regional disease; PORT often considered."],
-    "Stage IVA":["~35-50%","T4a (CN VII/bone/skin) or N2 nodal disease."],
-    "Stage IVB":["~20-35%","Skull base/carotid or N3/ENE+ disease."],
-    "Stage IVC":["~15-25%","Metastatic; ACC can have prolonged indolent courses."],
-    "Site-Specific (Palate-Oral)":["Varies by T/DOI","Staged via Oral Cavity AJCC chapter."],
-    "Site-Specific (Oroph-Minor)":["Varies by HPV/T/N","Staged via Oropharyngeal AJCC chapter."],
-    "Site-Specific (Sinonasal)":["Varies by T/N","Staged via Nasal Cavity/Paranasal Sinus chapter."]
+    "Stage 0":["~95%+ 5-year survival","In situ."],
+    "Stage I":["~85-95% 5-year survival","Localized low/intermediate-grade outlook."],
+    "Stage II":["~70-85% 5-year survival","Grade & PNI/margin status matter."],
+    "Stage III":["~55-70% 5-year survival","T3 or N1 regional disease; PORT often considered."],
+    "Stage IVA":["~35-50% 5-year survival","T4a (CN VII/bone/skin) or N2 nodal disease."],
+    "Stage IVB":["~20-35% 5-year survival","Skull base/carotid or N3/ENE+ disease."],
+    "Stage IVC":["~15-25% 5-year survival","Metastatic; ACC can have prolonged indolent courses."],
+    "Site-Specific (Palate-Oral)":["5-year survival varies by site & stage","Staged via Oral Cavity AJCC chapter."],
+    "Site-Specific (Oroph-Minor)":["5-year survival varies by HPV & stage","Staged via Oropharyngeal AJCC chapter."],
+    "Site-Specific (Sinonasal)":["5-year survival varies by site & stage","Staged via Nasal Cavity/Paranasal Sinus chapter."]
   },
   note:"AJCC 8th major salivary staging (Ch. 8) incorporates ENE into N2/N3. Minor salivary tumors are staged by anatomic site. High-grade/SDC tumors warrant AR, HER2, and molecular profiling."}
 };
@@ -330,9 +331,9 @@ function draw(){
     return;
   }
   fill.style.width="100%";
-  const stg=c.calc(s.a),p=c.prog[stg]||["Varies","Review pathology & biomarkers."];
+  const stg=c.calc(s.a),p=c.prog[stg]||["5-year survival varies","Review pathology & biomarkers."];
   const badge=Object.entries(s.a).map(([k,v])=>k==="Age"?(v==="u55"?"<55":"55+"):v).join(" ");
-  app.innerHTML=`<span class="lbl">${esc(c.name)} &bull; Result</span><div class="res"><div style="font-size:.82rem;color:#0369a1;font-weight:600">Estimated Stage</div><div class="stg">${esc(stg)}</div><div class="badge">${esc(badge)}</div></div><div class="prog"><div class="t">Typical Survival Context</div><div class="r">${esc(p[0])}</div><div class="d">${esc(p[1])}</div></div><p class="note">${esc(c.note)}</p><button type="button" class="pbtn" id="rs">Start Over</button><button type="button" class="sbtn" id="bk">&larr; Edit Last Answer</button>`;
+  app.innerHTML=`<span class="lbl">${esc(c.name)} &bull; Result</span><div class="res"><div style="font-size:.82rem;color:#0369a1;font-weight:600">Estimated Stage</div><div class="stg">${esc(stg)}</div><div class="badge">${esc(badge)}</div></div><div class="prog"><div class="t">Population Survival Context</div><div class="r">${esc(p[0])}</div><div class="d">${esc(p[1])}</div><div class="m">Proportion of similar patients alive at that milestone in historical registries—not an individual forecast.</div></div><p class="note">${esc(c.note)}</p><button type="button" class="pbtn" id="rs">Start Over</button><button type="button" class="sbtn" id="bk">&larr; Edit Last Answer</button>`;
   document.getElementById("rs").onclick=()=>{s.k=null;s.i=0;s.a={};draw();};
   document.getElementById("bk").onclick=back;
 }
