@@ -23,12 +23,15 @@ h2{font-size:1.12rem;margin-bottom:12px}
 .opt strong{display:block;font-size:.96rem}
 .opt span{display:block;font-size:.8rem;color:#64748b;margin-top:2px}
 .opt.unk{background:#fffbeb;border-style:dashed;border-color:#fcd34d}
+.opt.flag{background:#fff7ed;border-color:#fdba74}
 .pbtn,.sbtn{width:100%;padding:13px;border:none;border-radius:12px;font-size:.96rem;font-weight:600;cursor:pointer;margin-top:10px}
 .pbtn{background:#0284c7;color:#fff}
 .sbtn{background:#e2e8f0;color:#0f172a}
 .res{text-align:center;padding:18px;background:#e0f2fe;border:2px solid #0284c7;border-radius:14px;margin-bottom:12px}
 .res.warn{background:#fef3c7;border-color:#d97706}
 .res.warn .stg{color:#b45309}
+.res.off{background:#fff7ed;border-color:#ea580c}
+.res.off .stg{color:#c2410c}
 .stg{font-size:1.65rem;font-weight:800;color:#0369a1;margin:4px 0}
 .badge{display:inline-block;background:#0f172a;color:#fff;font-family:monospace;font-size:.82rem;padding:5px 10px;border-radius:8px;margin-top:6px;line-height:1.4}
 .ata{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:12px 14px;margin-bottom:12px}
@@ -36,6 +39,10 @@ h2{font-size:1.12rem;margin-bottom:12px}
 .ata.pend .t{color:#b45309}
 .ata.pend .r{color:#92400e}
 .ata.pend .d{color:#78350f}
+.ata.off{background:#fff7ed;border-color:#fdba74}
+.ata.off .t{color:#c2410c}
+.ata.off .r{color:#9a3412}
+.ata.off .d{color:#7c2d12}
 .ata .t{font-size:.72rem;font-weight:700;text-transform:uppercase;color:#1d4ed8}
 .ata .r{font-size:1.08rem;font-weight:800;color:#1e3a8a;margin:3px 0}
 .ata .d{font-size:.83rem;color:#1e40af;line-height:1.35}
@@ -65,6 +72,30 @@ const qTNM=(t,n,m,inc={t:true,n:true,m:true})=>[
   {id:"N",title:"Regional Nodes (N)",opts:[...n,...(inc.n?[unkOpt("NX","Regional nodes cannot be assessed")]:[])]},
   {id:"M",title:"Distant Metastasis (M)",opts:[...m,...(inc.m?[unkOpt("MX","Distant metastasis not yet evaluated")]:[])]}
 ];
+
+const NON_EPITHELIAL_BREAST={
+  "Phyllodes":{
+    title:"Outside AJCC Breast Chapter (Phyllodes Tumor)",
+    summary:"Fibroepithelial tumors (benign, borderline, malignant) are not staged with standard AJCC Breast TNM/biomarkers; use sarcoma/soft-tissue staging frameworks and pathology grading.",
+    survival:"Varies by grade (benign/borderline/malignant)",
+    detail:"Malignant phyllodes carries higher local recurrence and lung/bone metastatic risk; nodal dissection is rarely indicated.",
+    route:"sarcoma"
+  },
+  "Breast-Sarc":{
+    title:"Outside AJCC Breast Chapter (Breast Sarcoma / Angiosarcoma)",
+    summary:"Primary breast sarcomas and radiation-associated angiosarcomas use soft-tissue sarcoma staging (FNCLCC grade, size, margins) rather than the AJCC Breast prognostic table.",
+    survival:"5-year survival varies by grade & angiosarcoma subtype",
+    detail:"Margins and histologic grade drive prognosis; axillary staging is typically omitted unless clinically involved.",
+    route:"sarcoma"
+  },
+  "Breast-Lymph":{
+    title:"Outside AJCC Breast Chapter (Breast Lymphoma)",
+    summary:"Primary or secondary breast lymphomas (including BIA-ALCL / DLBCL) are staged with hematologic/lymphoma systems (e.g., Lugano/Ann Arbor), not AJCC Breast TNM.",
+    survival:"5-year survival varies by lymphoma subtype",
+    detail:"Requires hematopathology, immunophenotyping, and PET-CT/bone marrow workup rather than ER/PR/HER2 staging.",
+    route:null
+  }
+};
 
 const calcATA=a=>{
   if(a.Sub!=="DTC"&&a.Sub!=="ONC")return null;
@@ -216,21 +247,30 @@ const D={
   },
   note:"AJCC 8th Edition + ATA 2025 4-tier recurrence model. Unknown/pending inputs never default to Low Risk or negative biomarkers."},
 
-  breast:{name:"Breast Cancer",sub:"AJCC 8th + ER/PR/HER2/Grade",qs:[
+  breast:{name:"Breast Cancer",sub:"AJCC 8th Epithelial + Non-Epithelial Check",qs:[
+    {id:"BHist",title:"Breast Histology / Lineage Check",opts:[
+      {c:"IDC-ILC",l:"Invasive Carcinoma (IDC / ILC / Other)",d:"Standard AJCC Breast chapter (includes DCIS/Paget/IBC)"},
+      {c:"Phyllodes",l:"Phyllodes Tumor",d:"Flagged: outside AJCC Breast chapter (fibroepithelial)",flag:true},
+      {c:"Breast-Sarc",l:"Breast Sarcoma / Angiosarcoma",d:"Flagged: outside AJCC Breast chapter (STS)",flag:true},
+      {c:"Breast-Lymph",l:"Breast Lymphoma",d:"Flagged: outside AJCC Breast chapter (hematologic)",flag:true},
+      unkOpt("Unk","Histology pending; hold final chapter check")
+    ]},
     ...qTNM(
       [{c:"Tis",l:"Tis In situ",d:"DCIS/Paget"},{c:"T1",l:"T1 <=2cm",d:"<=20mm"},{c:"T2",l:"T2 >2-5cm",d:"20-50mm"},{c:"T3",l:"T3 >5cm",d:">50mm"},{c:"T4",l:"T4 Wall/skin",d:"Chest wall/inflammatory"}],
       [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 1-3",d:"Axillary"},{c:"N2",l:"N2 4-9/fixed",d:"Nodes"},{c:"N3",l:"N3 >=10/infra",d:"Extensive"}],
       [{c:"M0",l:"M0 None",d:"No distant spread"},{c:"M1",l:"M1 Distant",d:"Metastatic"}]
-    ),
-    {id:"ER",title:"ER Status",opts:[{c:"ER+",l:"ER Positive",d:"Hormone receptor"},{c:"ER-",l:"ER Negative",d:"Non-ER"},unkOpt("Unk","ER IHC pending")]},
-    {id:"PR",title:"PR Status",opts:[{c:"PR+",l:"PR Positive",d:"Hormone receptor"},{c:"PR-",l:"PR Negative",d:"Non-PR"},unkOpt("Unk","PR IHC pending")]},
-    {id:"HER2",title:"HER2 Status",opts:[{c:"HER2-",l:"HER2 Negative",d:"Not amplified"},{c:"HER2+",l:"HER2 Positive",d:"Targeted eligible"},unkOpt("Unk","HER2 IHC/ISH pending")]},
-    {id:"G",title:"Grade",opts:[{c:"G1",l:"Grade 1",d:"Low"},{c:"G2",l:"Grade 2",d:"Intermediate"},{c:"G3",l:"Grade 3",d:"High"},unkOpt("GX","Grade cannot be assessed")]}
+    ).map(q=>({...q,when:a=>!NON_EPITHELIAL_BREAST[a.BHist]})),
+    {id:"ER",when:a=>!NON_EPITHELIAL_BREAST[a.BHist],title:"ER Status",opts:[{c:"ER+",l:"ER Positive",d:"Hormone receptor"},{c:"ER-",l:"ER Negative",d:"Non-ER"},unkOpt("Unk","ER IHC pending")]},
+    {id:"PR",when:a=>!NON_EPITHELIAL_BREAST[a.BHist],title:"PR Status",opts:[{c:"PR+",l:"PR Positive",d:"Hormone receptor"},{c:"PR-",l:"PR Negative",d:"Non-PR"},unkOpt("Unk","PR IHC pending")]},
+    {id:"HER2",when:a=>!NON_EPITHELIAL_BREAST[a.BHist],title:"HER2 Status",opts:[{c:"HER2-",l:"HER2 Negative",d:"Not amplified"},{c:"HER2+",l:"HER2 Positive",d:"Targeted eligible"},unkOpt("Unk","HER2 IHC/ISH pending")]},
+    {id:"G",when:a=>!NON_EPITHELIAL_BREAST[a.BHist],title:"Grade",opts:[{c:"G1",l:"Grade 1",d:"Low"},{c:"G2",l:"Grade 2",d:"Intermediate"},{c:"G3",l:"Grade 3",d:"High"},unkOpt("GX","Grade cannot be assessed")]}
   ],calc:a=>{
+    if(NON_EPITHELIAL_BREAST[a.BHist])return"Non-AJCC Breast ("+a.BHist+")";
     if(a.M==="M1")return"Stage IV";
     if(hasPendingTNM(a))return"Pending TNM Staging";
     if(a.T==="Tis"&&a.N==="N0")return"Stage 0";
     let s=a.N==="N3"?"Stage IIIC":a.T==="T4"?"Stage IIIB":(a.N==="N2"||(a.T==="T3"&&a.N==="N1"))?"Stage IIIA":((a.T==="T2"&&a.N==="N1")||(a.T==="T3"&&a.N==="N0"))?"Stage IIB":((a.T==="T1"&&a.N==="N1")||(a.T==="T2"&&a.N==="N0"))?"Stage IIA":"Stage IA";
+    if(isUnk(a.BHist))s+=" (Histology Pending)";
     if(isUnk(a.ER)||isUnk(a.PR)||isUnk(a.HER2)||isUnk(a.G))return s+" (Biomarker/Grade Pending)";
     const hr=a.ER==="ER+"||a.PR==="PR+",h2=a.HER2==="HER2+",tn=!hr&&!h2;
     if(tn&&a.G==="G3"&&(s==="Stage IIA"||s==="Stage IIB"))return"Stage IIIB (Biomarker-adj.)";
@@ -239,7 +279,7 @@ const D={
     return s;
   },
   prog:{"Stage 0":["~99%+ 5-year survival","Non-invasive."],"Stage IA":["~98-99% 5-year survival","Early invasive."],"Stage IA/IB (Biomarker-adj.)":["~94-98% 5-year survival","HR+/HER2- low-grade shift."],"Stage IIA":["~90-95% 5-year survival","Subtype-guided therapy."],"Stage IIB":["~85-90% 5-year survival","Favorable outlook."],"Stage IIB/IIIA (HER2+)":["~80-90% 5-year survival","HER2-targeted benefit."],"Stage IIIA":["~75-85% 5-year survival","Neoadjuvant/adjuvant."],"Stage IIIB":["~65-75% 5-year survival","Local/regional."],"Stage IIIB (Biomarker-adj.)":["~45-65% 5-year survival","Higher early recurrence risk."],"Stage IIIC":["~55-65% 5-year survival","Extensive nodal."],"Stage IV":["~30-35% 5-year survival","Varies by HR/HER2/ADC."]},
-  note:"AJCC 8th prognostic staging requires complete TNM plus ER, PR, HER2, and Grade; pending markers are flagged rather than assumed negative."},
+  note:"AJCC Breast chapter covers epithelial carcinomas (IDC/ILC/DCIS). Phyllodes, breast sarcomas/angiosarcomas, and breast lymphomas sit outside this chapter."},
 
   sarcoma:{name:"Soft Tissue Sarcoma",sub:"Trunk/Extremities + Histology (AJCC 8th)",qs:[
     {id:"Histo",title:"Histology Subtype",opts:[
@@ -462,18 +502,22 @@ function draw(){
   if(s.i<qs.length){
     const q=qs[s.i];
     fill.style.width=((s.i+1)/(qs.length+1))*100+"%";
-    app.innerHTML=`<span class="lbl">${esc(c.name)} &bull; ${s.i+1}/${qs.length}</span><h2>${esc(q.title)}</h2><div class="grid">${q.opts.map(o=>`<button type="button" class="opt${o.unk?" unk":""}" data-c="${esc(o.c)}"><strong>${esc(o.l)}</strong><span>${esc(o.d)}</span></button>`).join("")}</div><button type="button" class="sbtn" id="bk">&larr; Back</button>`;
+    app.innerHTML=`<span class="lbl">${esc(c.name)} &bull; ${s.i+1}/${qs.length}</span><h2>${esc(q.title)}</h2><div class="grid">${q.opts.map(o=>`<button type="button" class="opt${o.unk?" unk":""}${o.flag?" flag":""}" data-c="${esc(o.c)}"><strong>${esc(o.l)}</strong><span>${esc(o.d)}</span></button>`).join("")}</div><button type="button" class="sbtn" id="bk">&larr; Back</button>`;
     app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{s.a[q.id]=b.dataset.c;s.i++;draw();});
     document.getElementById("bk").onclick=back;
     return;
   }
   fill.style.width="100%";
+  const offBreast=s.k==="breast"?NON_EPITHELIAL_BREAST[s.a.BHist]:null;
   const stg=c.calc(s.a),isPend=/Pending|Unclassified/.test(stg);
-  const p=c.prog[stg]||[isPend?"5-year survival pending complete data":"5-year survival varies","Complete missing pathology, imaging, or biomarkers before finalizing prognosis."];
+  const p=offBreast?[offBreast.survival,offBreast.detail]:(c.prog[stg]||[isPend?"5-year survival pending complete data":"5-year survival varies","Complete missing pathology, imaging, or biomarkers before finalizing prognosis."]);
   const ata=s.k==="thyroid"?calcATA(s.a):null;
   const badge=Object.entries(s.a).map(([k,v])=>k==="Age"?(v==="u55"?"<55":v==="55p"?"55+":v):v).join(" ");
+  const flagHtml=offBreast?`<div class="ata off"><div class="t">Chapter Boundary Flag</div><div class="r">${esc(offBreast.title)}</div><div class="d">${esc(offBreast.summary)}</div></div>`:"";
   const ataHtml=ata?`<div class="ata${ata.pending?" pend":""}"><div class="t">2025 ATA Recurrence Risk</div><div class="r">${esc(ata.tier)}</div><div class="d">${esc(ata.summary)}</div></div>`:"";
-  app.innerHTML=`<span class="lbl">${esc(c.name)} &bull; Result</span><div class="res${isPend?" warn":""}"><div style="font-size:.82rem;color:#0369a1;font-weight:600">Estimated AJCC Stage</div><div class="stg">${esc(stg)}</div><div class="badge">${esc(badge)}</div></div>${ataHtml}<div class="prog"><div class="t">Population Survival Context</div><div class="r">${esc(p[0])}</div><div class="d">${esc(p[1])}</div><div class="m">Proportion of similar patients alive at that milestone in historical registries—not an individual forecast.</div></div><p class="note">${esc(c.note)}</p><button type="button" class="pbtn" id="rs">Start Over</button><button type="button" class="sbtn" id="bk">&larr; Edit Last Answer</button>`;
+  const routeBtn=offBreast&&offBreast.route?`<button type="button" class="sbtn" id="rt">Open ${esc(D[offBreast.route].name)} Module &rarr;</button>`:"";
+  app.innerHTML=`<span class="lbl">${esc(c.name)} &bull; Result</span><div class="res${offBreast?" off":isPend?" warn":""}"><div style="font-size:.82rem;color:${offBreast?"#c2410c":"#0369a1"};font-weight:600">${offBreast?"Outside AJCC Breast Chapter":"Estimated AJCC Stage"}</div><div class="stg">${esc(stg)}</div><div class="badge">${esc(badge)}</div></div>${flagHtml}${ataHtml}<div class="prog"><div class="t">Population Survival Context</div><div class="r">${esc(p[0])}</div><div class="d">${esc(p[1])}</div><div class="m">Proportion of similar patients alive at that milestone in historical registries—not an individual forecast.</div></div><p class="note">${esc(c.note)}</p>${routeBtn}<button type="button" class="pbtn" id="rs">Start Over</button><button type="button" class="sbtn" id="bk">&larr; Edit Last Answer</button>`;
+  if(routeBtn)document.getElementById("rt").onclick=()=>{const r=offBreast.route;s.k=r;s.i=0;s.a=r==="sarcoma"?{Histo:s.a.BHist==="Breast-Sarc"?"Other-Ext":"Unk"}:{};draw();};
   document.getElementById("rs").onclick=()=>{s.k=null;s.i=0;s.a={};draw();};
   document.getElementById("bk").onclick=back;
 }
