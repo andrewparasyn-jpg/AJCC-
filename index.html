@@ -38,18 +38,14 @@ h2{font-size:1.12rem;margin-bottom:12px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>AJCC Cancer Stager</h1><p>9 Sites &bull; TNM, Breast Biomarkers, Melanoma IIIA-D &amp; 5-Yr Survival</p></header>
+<header><h1>AJCC Cancer Stager</h1><p>9 Sites &bull; Biomarkers, Melanoma IIIA-D, NMSC N2/N3, Paraganglioma &amp; Salivary</p></header>
 <div class="card"><div class="bar"><div class="fill" id="fill"></div></div><div id="app">Loading...</div></div>
-<div class="disc"><strong>Educational Tool Only:</strong> 5-year relative survival figures are population averages, not individual predictions. Confirm exact staging and biomarkers with pathology and oncology teams.</div>
+<div class="disc"><strong>Educational Tool Only:</strong> Survival estimates are population averages, not individual predictions. Confirm exact staging, subtypes, and biomarkers with pathology and oncology teams.</div>
 </div>
 <script>
 (()=>{
 const app=document.getElementById("app"),fill=document.getElementById("fill");
-const qTNM=(t,n,m)=>[
-  {id:"T",title:"Primary Tumor (T)",opts:t},
-  {id:"N",title:"Regional Nodes (N)",opts:n},
-  {id:"M",title:"Distant Metastasis (M)",opts:m}
-];
+const qTNM=(t,n,m)=>[{id:"T",title:"Primary Tumor (T)",opts:t},{id:"N",title:"Regional Nodes (N)",opts:n},{id:"M",title:"Distant Metastasis (M)",opts:m}];
 const D={
   thyroid:{name:"Thyroid Cancer",sub:"Differentiated (AJCC 8th)",qs:[
     {id:"Age",title:"Age at Diagnosis",opts:[{c:"u55",l:"Under 55",d:"Stage I or II"},{c:"55p",l:"55 or older",d:"Stage I-IVB"}]},
@@ -61,16 +57,6 @@ const D={
   ],calc:a=>a.Age==="u55"?(a.M==="M1"?"Stage II":"Stage I"):a.M==="M1"?"Stage IVB":a.T==="T4b"?"Stage IVA":a.T==="T4a"?"Stage III":(a.T==="T3a"||a.T==="T3b"||a.N!=="N0")?"Stage II":"Stage I",
   prog:{"Stage I":["~98-99%+","Very favorable."],"Stage II":["~95-98% (<55) / ~85-95% (55+)","Generally strong outlook."],"Stage III":["~70-85%","Resection & RAI matter."],"Stage IVA":["~50-70%","Multimodal care."],"Stage IVB":["~35-55%","Varies by site & genetics."]},
   note:"Differentiated thyroid baseline; medullary/anaplastic differ."},
-  sarcoma:{name:"Soft Tissue Sarcoma",sub:"Trunk/Extremities (AJCC 8th)",qs:[
-    ...qTNM(
-      [{c:"T1",l:"T1 <=5cm",d:"Small"},{c:"T2",l:"T2 >5-10cm",d:"Moderate"},{c:"T3",l:"T3 >10-15cm",d:"Large"},{c:"T4",l:"T4 >15cm",d:"Very large"}],
-      [{c:"N0",l:"N0 None",d:"No nodal spread"},{c:"N1",l:"N1 Positive",d:"Regional nodes"}],
-      [{c:"M0",l:"M0 None",d:"No distant spread"},{c:"M1",l:"M1 Distant",d:"Distant spread"}]
-    ),
-    {id:"G",title:"Grade (FNCLCC)",opts:[{c:"G1",l:"G1 Low",d:"Well-diff"},{c:"G2",l:"G2 Interm.",d:"Moderately diff"},{c:"G3",l:"G3 High",d:"Poorly diff"}]}
-  ],calc:a=>(a.M==="M1"||a.N==="N1")?"Stage IV":a.G==="G1"?(a.T==="T1"?"Stage IA":"Stage IB"):a.T==="T1"?"Stage II":a.T==="T2"?"Stage IIIA":"Stage IIIB",
-  prog:{"Stage IA":["~90%+","Low metastatic risk."],"Stage IB":["~80-85%","Watch local control."],"Stage II":["~70-75%","Margins/RT key."],"Stage IIIA":["~55-65%","Multimodal care."],"Stage IIIB":["~40-55%","Higher distant risk."],"Stage IV":["~15-25%","Subtype-dependent."]},
-  note:"Trunk/extremity sarcoma baseline."},
   breast:{name:"Breast Cancer",sub:"AJCC 8th + ER/PR/HER2/Grade",qs:[
     ...qTNM(
       [{c:"Tis",l:"Tis In situ",d:"DCIS/Paget"},{c:"T1",l:"T1 <=2cm",d:"<=20mm"},{c:"T2",l:"T2 >2-5cm",d:"20-50mm"},{c:"T3",l:"T3 >5cm",d:">50mm"},{c:"T4",l:"T4 Wall/skin",d:"Chest wall/inflammatory"}],
@@ -93,106 +79,79 @@ const D={
   },
   prog:{"Stage 0":["~99%+","Non-invasive."],"Stage IA":["~98-99%","Early invasive."],"Stage IA/IB (Biomarker-adj.)":["~94-98%","HR+/HER2- low-grade shift."],"Stage IIA":["~90-95%","Subtype-guided therapy."],"Stage IIB":["~85-90%","Favorable outlook."],"Stage IIB/IIIA (HER2+)":["~80-90%","HER2-targeted benefit."],"Stage IIIA":["~75-85%","Neoadjuvant/adjuvant."],"Stage IIIB":["~65-75%","Local/regional."],"Stage IIIB (Biomarker-adj.)":["~45-65%","Higher early recurrence risk."],"Stage IIIC":["~55-65%","Extensive nodal."],"Stage IV":["~30-35%","Varies by HR/HER2/ADC."]},
   note:"Simplified AJCC 8th biomarker shift; verify exact prognostic table & genomics."},
-  colon:{name:"Colon & Rectum",sub:"AJCC 8th / v9",qs:qTNM(
-    [{c:"Tis",l:"Tis In situ",d:"Mucosa"},{c:"T1",l:"T1 Submucosa",d:"Early"},{c:"T2",l:"T2 Muscularis",d:"Wall"},{c:"T3",l:"T3 Pericolorectal",d:"Through wall"},{c:"T4a",l:"T4a Peritoneum",d:"Visceral"},{c:"T4b",l:"T4b Organs",d:"Adjacent"}],
-    [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 1-3",d:"Nodes"},{c:"N2a",l:"N2a 4-6",d:"Nodes"},{c:"N2b",l:"N2b 7+",d:"Nodes"}],
-    [{c:"M0",l:"M0 None",d:"None"},{c:"M1a",l:"M1a 1 site",d:"Single organ"},{c:"M1b",l:"M1b 2+ sites",d:"Multiple"},{c:"M1c",l:"M1c Peritoneum",d:"Carc."}]
-  ),calc:a=>a.M==="M1a"?"Stage IVA":a.M==="M1b"?"Stage IVB":a.M==="M1c"?"Stage IVC":(a.T==="Tis"&&a.N==="N0")?"Stage 0":a.N==="N0"?(a.T==="T1"||a.T==="T2"?"Stage I":a.T==="T3"?"Stage IIA":a.T==="T4a"?"Stage IIB":"Stage IIC"):((a.T==="T1"||a.T==="T2")&&a.N==="N1")||(a.T==="T1"&&a.N==="N2a")?"Stage IIIA":((a.T==="T3"||a.T==="T4a")&&a.N==="N1")||((a.T==="T2"||a.T==="T3")&&a.N==="N2a")||((a.T==="T1"||a.T==="T2")&&a.N==="N2b")?"Stage IIIB":"Stage IIIC",
-  prog:{"Stage 0":["~95%+","Local removal."],"Stage I":["~90-92%","Localized."],"Stage IIA":["~80-87%","T3N0."],"Stage IIB":["~70-75%","T4aN0."],"Stage IIC":["~60-65%","T4bN0."],"Stage IIIA":["~80-85%","Chemo helps."],"Stage IIIB":["~65-72%","Regional nodes."],"Stage IIIC":["~45-55%","Extensive."],"Stage IVA":["~15-20%","Single organ."],"Stage IVB":["~10-15%","Multi-organ."],"Stage IVC":["~8-12%","Peritoneal."]},
-  note:"Confirm exact node counts and MSI/MMR/RAS status."},
-  lung:{name:"Lung (NSCLC)",sub:"AJCC Version 9",qs:qTNM(
-    [{c:"Tis",l:"Tis In situ",d:"Pre-invasive"},{c:"T1",l:"T1 <=3cm",d:"Lung"},{c:"T2",l:"T2 >3-5cm",d:"Bronchus/pleura"},{c:"T3",l:"T3 >5-7cm",d:"Wall/nodule"},{c:"T4",l:"T4 >7cm/inv.",d:"Major"}],
-    [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 Hilar",d:"Ipsilateral"},{c:"N2a",l:"N2a 1 station",d:"Mediastinal"},{c:"N2b",l:"N2b 2+ stations",d:"Mediastinal"},{c:"N3",l:"N3 Contra/supra",d:"Contralateral"}],
-    [{c:"M0",l:"M0 None",d:"None"},{c:"M1a",l:"M1a Chest/eff.",d:"Thoracic"},{c:"M1b",l:"M1b 1 lesion",d:"Single"},{c:"M1c",l:"M1c Multiple",d:"Extrathoracic"}]
-  ),calc:a=>a.M==="M1c"?"Stage IVB":(a.M==="M1a"||a.M==="M1b")?"Stage IVA":(a.T==="Tis"&&a.N==="N0")?"Stage 0":a.N==="N3"?(a.T==="T3"||a.T==="T4"?"Stage IIIC":"Stage IIIB"):a.N==="N2b"?(a.T==="T3"||a.T==="T4"?"Stage IIIB":"Stage IIIA"):a.N==="N2a"?(a.T==="T1"?"Stage IIB":a.T==="T4"?"Stage IIIB":"Stage IIIA"):a.N==="N1"?(a.T==="T1"?"Stage IIA":a.T==="T2"?"Stage IIB":"Stage IIIA"):a.T==="T1"?"Stage IA":a.T==="T2"?"Stage IB / IIA":a.T==="T3"?"Stage IIB":"Stage IIIA",
-  prog:{"Stage 0":["~90%+","Pre-invasive."],"Stage IA":["~75-90%","Localized."],"Stage IB / IIA":["~60-70%","Early."],"Stage IIB":["~50-55%","Moderate."],"Stage IIIA":["~35-42%","Multimodal."],"Stage IIIB":["~20-30%","CRT + IO."],"Stage IIIC":["~13-20%","Extensive."],"Stage IVA":["~10-15%","Biomarker-driven."],"Stage IVB":["~5-10%","Targeted/IO."]},
-  note:"v9 splits N2a and N2b; molecular testing is essential."},
-  melanoma:{name:"Cutaneous Melanoma",sub:"AJCC 8th (incl. Stage IIIA-IIID)",qs:[
-    {id:"T",title:"Breslow Thickness (T)",opts:[
-      {c:"Tis",l:"Tis In situ",d:"Epidermis only"},
-      {c:"T1",l:"T1 <=1.0 mm",d:"Thin"},
-      {c:"T2",l:"T2 >1.0-2.0 mm",d:"Intermediate"},
-      {c:"T3",l:"T3 >2.0-4.0 mm",d:"Thick"},
-      {c:"T4",l:"T4 >4.0 mm",d:"Very thick"}
-    ]},
-    {id:"U",title:"Ulceration Status",opts:[
-      {c:"a",l:"Absent (a)",d:"No ulceration"},
-      {c:"b",l:"Present (b)",d:"Ulcerated"}
-    ]},
-    {id:"N",title:"Regional Nodes / In-Transit (N)",opts:[
-      {c:"N0",l:"N0 None",d:"No regional metastases"},
-      {c:"N1a",l:"N1a 1 occult node",d:"Clinically occult (SLNB), no MSI/IT"},
-      {c:"N1b",l:"N1b 1 detected node",d:"Clinically detected, no MSI/IT"},
-      {c:"N1c",l:"N1c In-transit/sat. only",d:"No regional nodes positive"},
-      {c:"N2a",l:"N2a 2-3 occult nodes",d:"All clinically occult, no MSI/IT"},
-      {c:"N2b",l:"N2b 2-3 nodes (>=1 det.)",d:"At least 1 clinically detected"},
-      {c:"N2c",l:"N2c 1 node + MSI/IT",d:"1 occult/detected node + MSI/IT"},
-      {c:"N3a",l:"N3a >=4 occult nodes",d:"All clinically occult, no MSI/IT"},
-      {c:"N3b",l:"N3b >=4 nodes (>=1 det.)",d:"Or any matted nodes"},
-      {c:"N3c",l:"N3c >=2 nodes + MSI/IT",d:"Or matted nodes + MSI/IT"}
-    ]},
-    {id:"M",title:"Distant Metastasis (M)",opts:[
-      {c:"M0",l:"M0 None",d:"No distant spread"},
-      {c:"M1",l:"M1 Present",d:"Distant metastasis"}
-    ]}
-  ],calc:a=>{
-    if(a.M==="M1")return"Stage IV";
-    if(a.T==="Tis"&&a.N==="N0")return"Stage 0";
-    if(a.N==="N0"){
-      if(a.T==="T1"&&a.U==="a")return"Stage IA";
-      if((a.T==="T1"&&a.U==="b")||(a.T==="T2"&&a.U==="a"))return"Stage IB";
-      if((a.T==="T2"&&a.U==="b")||(a.T==="T3"&&a.U==="a"))return"Stage IIA";
-      if((a.T==="T3"&&a.U==="b")||(a.T==="T4"&&a.U==="a"))return"Stage IIB";
-      return"Stage IIC";
-    }
-    const t=a.T+a.U,n=a.N;
-    const tLow=(t==="T1a"||t==="T1b"||t==="T2a");
-    const tMid1=(t==="T2b"||t==="T3a");
-    const tHigh=(t==="T4b");
-    if(tLow&&(n==="N1a"||n==="N2a"))return"Stage IIIA";
-    if((tLow&&(n==="N1b"||n==="N1c"||n==="N2b"))||(tMid1&&(n==="N1a"||n==="N1b"||n==="N1c"||n==="N2a")))return"Stage IIIB";
-    if(tHigh&&(n==="N3a"||n==="N3b"||n==="N3c"))return"Stage IIID";
-    return"Stage IIIC";
-  },
-  prog:{
-    "Stage 0":["~99%+","In situ; excision is typically curative."],
-    "Stage IA":["~98-99%","Thin non-ulcerated melanoma."],
-    "Stage IB":["~95-97%","Very favorable localized outlook."],
-    "Stage IIA":["~90-94%","Intermediate thickness, node-negative."],
-    "Stage IIB":["~85-87%","Higher-risk localized disease."],
-    "Stage IIC":["~80-82%","Thick ulcerated primary melanoma."],
-    "Stage IIIA":["~88-93%","Low-volume occult nodal disease."],
-    "Stage IIIB":["~77-83%","Intermediate regional nodal burden."],
-    "Stage IIIC":["~60-69%","Higher-risk regional nodal/primary combination."],
-    "Stage IIID":["~30-35%","Thick ulcerated primary with N3 nodal disease."],
-    "Stage IV":["~30-35%","Modern immunotherapy has improved survival."]
-  },
-  note:"AJCC 8th pathologic Stage IIIA-IIID matrix (MSI/IT = microsatellite, satellite, or in-transit metastases). Stage III survival figures reflect melanoma-specific estimates and vary with adjuvant therapy."},
-  prostate:{name:"Prostate Cancer",sub:"AJCC 8th + PSA/GG",qs:[
+  sarcoma:{name:"Soft Tissue Sarcoma",sub:"Trunk/Extremities (AJCC 8th)",qs:[
     ...qTNM(
-      [{c:"T1",l:"T1 Non-palpable",d:"DRE negative"},{c:"T2",l:"T2 Organ-confined",d:"Prostate"},{c:"T3",l:"T3 Extraprostatic",d:"Capsule/SV"},{c:"T4",l:"T4 Adjacent",d:"Bladder/rectum"}],
-      [{c:"N0",l:"N0 None",d:"Pelvic negative"},{c:"N1",l:"N1 Positive",d:"Pelvic nodes"}],
-      [{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Distant",d:"Bone/other"}]
+      [{c:"T1",l:"T1 <=5cm",d:"Small"},{c:"T2",l:"T2 >5-10cm",d:"Moderate"},{c:"T3",l:"T3 >10-15cm",d:"Large"},{c:"T4",l:"T4 >15cm",d:"Very large"}],
+      [{c:"N0",l:"N0 None",d:"No nodal spread"},{c:"N1",l:"N1 Positive",d:"Regional nodes"}],
+      [{c:"M0",l:"M0 None",d:"No distant spread"},{c:"M1",l:"M1 Distant",d:"Distant spread"}]
     ),
-    {id:"PSA",title:"PSA",opts:[{c:"low",l:"<10",d:"Low"},{c:"mid",l:"10-<20",d:"Mid"},{c:"high",l:">=20",d:"High"}]},
-    {id:"GG",title:"Grade Group",opts:[{c:"1",l:"GG 1",d:"<=6"},{c:"2",l:"GG 2",d:"3+4"},{c:"3",l:"GG 3",d:"4+3"},{c:"4",l:"GG 4",d:"8"},{c:"5",l:"GG 5",d:"9-10"}]}
-  ],calc:a=>a.M==="M1"?"Stage IVB":a.N==="N1"?"Stage IVA":a.GG==="5"?"Stage IIIC":(a.T==="T3"||a.T==="T4")?"Stage IIIB":a.PSA==="high"?"Stage IIIA":(a.GG==="3"||a.GG==="4")?"Stage IIC":a.GG==="2"?"Stage IIB":(a.GG==="1"&&(a.T==="T2"||a.PSA==="mid"))?"Stage IIA":"Stage I",
-  prog:{"Stage I":["~99%+","Very low risk."],"Stage IIA":["~99%+","Excellent."],"Stage IIB":["~99%","Favorable."],"Stage IIC":["~98-99%","Localized."],"Stage IIIA":["~95-98%","High PSA."],"Stage IIIB":["~90-95%","Extraprostatic."],"Stage IIIC":["~85-90%","GG 5."],"Stage IVA":["~80-85%","Pelvic nodes."],"Stage IVB":["~30-35%","Metastatic."]},
-  note:"Verify cT2 sub-category and NCCN risk group."},
-  cervical:{name:"Cervical Cancer",sub:"AJCC / FIGO 2018",qs:qTNM(
-    [{c:"T1a",l:"T1a <=5mm",d:"Microscopic"},{c:"T1b1",l:"T1b1 <=2cm",d:"Cervix"},{c:"T1b2",l:"T1b2 >2-4cm",d:"Cervix"},{c:"T1b3",l:"T1b3 >4cm",d:"Cervix"},{c:"T2a",l:"T2a Upper vag.",d:"No param."},{c:"T2b",l:"T2b Parametrial",d:"Invades"},{c:"T3a",l:"T3a Lower vag.",d:"No wall"},{c:"T3b",l:"T3b Wall/hydro",d:"Pelvic"},{c:"T4",l:"T4 Bladder/rect.",d:"Mucosa"}],
-    [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 Pelvic",d:"IIIC1"},{c:"N2",l:"N2 Para-aortic",d:"IIIC2"}],
-    [{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Distant",d:"IVB"}]
-  ),calc:a=>a.M==="M1"?"Stage IVB":a.T==="T4"?"Stage IVA":a.N==="N2"?"Stage IIIC2":a.N==="N1"?"Stage IIIC1":a.T==="T3b"?"Stage IIIB":a.T==="T3a"?"Stage IIIA":a.T==="T2b"?"Stage IIB":a.T==="T2a"?"Stage IIA":a.T==="T1b3"?"Stage IB3":a.T==="T1b2"?"Stage IB2":a.T==="T1b1"?"Stage IB1":"Stage IA",
-  prog:{"Stage IA":["~95-98%","Microscopic."],"Stage IB1":["~90-95%","Small."],"Stage IB2":["~85-90%","2-4cm."],"Stage IB3":["~75-82%","Bulky."],"Stage IIA":["~70-78%","Upper vagina."],"Stage IIB":["~65-72%","Parametrial."],"Stage IIIA":["~50-60%","Lower vagina."],"Stage IIIB":["~40-50%","Wall/hydro."],"Stage IIIC1":["~55-65%","Pelvic nodes."],"Stage IIIC2":["~35-45%","Para-aortic."],"Stage IVA":["~20-25%","Bladder/rectum."],"Stage IVB":["~15-20%","Metastatic."]},
-  note:"FIGO 2018 / AJCC nodal groupings."},
-  headneck:{name:"Head & Neck",sub:"Oral/Larynx non-HPV",qs:qTNM(
+    {id:"G",title:"Grade (FNCLCC)",opts:[{c:"G1",l:"G1 Low",d:"Well-diff"},{c:"G2",l:"G2 Interm.",d:"Moderately diff"},{c:"G3",l:"G3 High",d:"Poorly diff"}]}
+  ],calc:a=>(a.M==="M1"||a.N==="N1")?"Stage IV":a.G==="G1"?(a.T==="T1"?"Stage IA":"Stage IB"):a.T==="T1"?"Stage II":a.T==="T2"?"Stage IIIA":"Stage IIIB",
+  prog:{"Stage IA":["~90%+","Low metastatic risk."],"Stage IB":["~80-85%","Watch local control."],"Stage II":["~70-75%","Margins/RT key."],"Stage IIIA":["~55-65%","Multimodal care."],"Stage IIIB":["~40-55%","Higher distant risk."],"Stage IV":["~15-25%","Subtype-dependent."]},
+  note:"Trunk/extremity sarcoma baseline."},
+  headneck:{name:"Head & Neck (non-HPV)",sub:"Oral/Larynx baseline (AJCC 8th)",qs:qTNM(
     [{c:"Tis",l:"Tis In situ",d:"Epithelium"},{c:"T1",l:"T1 <=2cm",d:"Small"},{c:"T2",l:"T2 >2-4cm",d:"Moderate"},{c:"T3",l:"T3 >4cm",d:"Large"},{c:"T4a",l:"T4a Local+",d:"Bone/skin"},{c:"T4b",l:"T4b Very adv.",d:"Skull/carotid"}],
     [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 <=3cm",d:"1 ipsi"},{c:"N2",l:"N2 >3-6/multi",d:"Nodes"},{c:"N3",l:"N3 >6cm/ENE",d:"Advanced"}],
     [{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Distant",d:"Metastatic"}]
   ),calc:a=>a.M==="M1"?"Stage IVC":(a.T==="T4b"||a.N==="N3")?"Stage IVB":(a.T==="T4a"||a.N==="N2")?"Stage IVA":(a.T==="Tis"&&a.N==="N0")?"Stage 0":(a.T==="T3"||a.N==="N1")?"Stage III":a.T==="T2"?"Stage II":"Stage I",
   prog:{"Stage 0":["~90%+","In situ."],"Stage I":["~80-90%","Early."],"Stage II":["~70-80%","Moderate."],"Stage III":["~55-65%","Regional."],"Stage IVA":["~40-55%","Multimodal."],"Stage IVB":["~25-35%","Very advanced."],"Stage IVC":["~15-25%","Metastatic."]},
-  note:"HPV/p16-positive oropharyngeal cancers use a separate staging system."}
+  note:"HPV/p16-positive oropharyngeal cancers use a separate staging system."},
+  oroph_hpv:{name:"Head & Neck (HPV+)",sub:"p16+ Oropharyngeal (AJCC 8th)",qs:qTNM(
+    [{c:"T0",l:"T0 Unknown primary",d:"p16+ node only"},{c:"T1",l:"T1 <=2cm",d:"Oropharynx"},{c:"T2",l:"T2 >2-4cm",d:"Oropharynx"},{c:"T3",l:"T3 >4cm/epiglottis",d:"Lingual surface"},{c:"T4",l:"T4 Deep invasion",d:"Larynx/tongue/bone"}],
+    [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 Ipsi <=6cm",d:"1+ ipsilateral"},{c:"N2",l:"N2 Contra/bilat <=6cm",d:"No node >6cm"},{c:"N3",l:"N3 Any node >6cm",d:"Bulky node"}],
+    [{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Distant",d:"Metastatic"}]
+  ),calc:a=>a.M==="M1"?"Stage IV":(a.T==="T4"||a.N==="N3")?"Stage III":((a.T==="T3"&&(a.N==="N0"||a.N==="N1"))||(a.N==="N2"&&a.T!=="T4"))?"Stage II":"Stage I",
+  prog:{"Stage I":["~90%+","Very favorable HPV+ biology."],"Stage II":["~80-88%","Generally strong outlook."],"Stage III":["~70-80%","T4 or bulky >6cm node."],"Stage IV":["~35-50%","Distant metastasis."]},
+  note:"AJCC 8th clinical staging for HPV/p16+ oropharyngeal carcinoma."},
+  nmsc:{name:"Non-Melanoma Skin (SCC/BCC)",sub:"Head & Neck (AJCC 8th)",qs:qTNM(
+    [{c:"T1",l:"T1 <=2cm",d:"No high-risk features"},{c:"T2",l:"T2 >2-4cm",d:"No high-risk features"},{c:"T3",l:"T3 >=4cm/deep/PNI",d:"Minor erosion or >6mm"},{c:"T4a",l:"T4a Bone/marrow",d:"Gross cortical"},{c:"T4b",l:"T4b Skull base",d:"Foraminal/base"}],
+    [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 1 ipsi <=3cm ENE-",d:"Single node"},{c:"N2a",l:"N2a 1 ipsi >3-6cm ENE-",d:"Single node"},{c:"N2b",l:"N2b Multi ipsi <=6cm ENE-",d:"Multiple nodes"},{c:"N2c",l:"N2c Bilat/contra <=6cm ENE-",d:"Contralateral"},{c:"N3a",l:"N3a >6cm ENE-",d:"Bulky node"},{c:"N3b",l:"N3b Any ENE+",d:"Extranodal extension"}],
+    [{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Distant",d:"Metastatic"}]
+  ),calc:a=>(a.M==="M1"||a.T==="T4a"||a.T==="T4b"||a.N==="N2a"||a.N==="N2b"||a.N==="N2c"||a.N==="N3a"||a.N==="N3b")?"Stage IV":(a.T==="T3"||a.N==="N1")?"Stage III":a.T==="T2"?"Stage II":"Stage I",
+  prog:{"Stage I":["~95%+","High cure rate."],"Stage II":["~85-95%","Monitor margins."],"Stage III":["~60-80%","Deep/nodal disease."],"Stage IV":["~30-55%","Multidisciplinary care."]},
+  note:"BCC rarely metastasizes; formal TNM mainly applies to head & neck cSCC/advanced BCC."},
+  melanoma:{name:"Cutaneous Melanoma",sub:"AJCC 8th (Stage IIIA-IIID)",qs:[
+    {id:"T",title:"Breslow Thickness",opts:[{c:"Tis",l:"Tis In situ",d:"Epidermis"},{c:"T1",l:"T1 <=1.0mm",d:"Thin"},{c:"T2",l:"T2 >1.0-2.0mm",d:"Intermediate"},{c:"T3",l:"T3 >2.0-4.0mm",d:"Thick"},{c:"T4",l:"T4 >4.0mm",d:"Very thick"}]},
+    {id:"U",title:"Ulceration",opts:[{c:"a",l:"Absent (a)",d:"No ulceration"},{c:"b",l:"Present (b)",d:"Ulcerated"}]},
+    {id:"N",title:"Regional Nodes",opts:[{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1a",l:"N1a 1 occult",d:"SLNB"},{c:"N1b",l:"N1b 1 clinical",d:"Detected"},{c:"N1c",l:"N1c In-transit",d:"No nodes"},{c:"N2a",l:"N2a 2-3 occult",d:"SLNB"},{c:"N2b",l:"N2b 2-3 clinical",d:"Detected"},{c:"N2c",l:"N2c 1 node+IT",d:"Satellite/IT"},{c:"N3a",l:"N3a >=4 occult",d:"SLNB"},{c:"N3b",l:"N3b >=4/matted",d:"Clinical"},{c:"N3c",l:"N3c >=2+IT/matted",d:"Advanced"}]},
+    {id:"M",title:"Distant",opts:[{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Present",d:"Distant"}]}
+  ],calc:a=>{
+    if(a.M==="M1")return"Stage IV";
+    if(a.T==="Tis"&&a.N==="N0")return"Stage 0";
+    if(a.N==="N0")return a.T==="T1"&&a.U==="a"?"Stage IA":((a.T==="T1"&&a.U==="b")||(a.T==="T2"&&a.U==="a"))?"Stage IB":((a.T==="T2"&&a.U==="b")||(a.T==="T3"&&a.U==="a"))?"Stage IIA":((a.T==="T3"&&a.U==="b")||(a.T==="T4"&&a.U==="a"))?"Stage IIB":"Stage IIC";
+    const t=a.T+a.U,n=a.N,tLow=t==="T1a"||t==="T1b"||t==="T2a",tMid1=t==="T2b"||t==="T3a",tHigh=t==="T4b";
+    if(tLow&&(n==="N1a"||n==="N2a"))return"Stage IIIA";
+    if((tLow&&(n==="N1b"||n==="N1c"||n==="N2b"))||(tMid1&&(n==="N1a"||n==="N1b"||n==="N1c"||n==="N2a")))return"Stage IIIB";
+    if(tHigh&&(n==="N3a"||n==="N3b"||n==="N3c"))return"Stage IIID";
+    return"Stage IIIC";
+  },
+  prog:{"Stage 0":["~99%+","In situ."],"Stage IA":["~98-99%","Thin."],"Stage IB":["~95-97%","Favorable."],"Stage IIA":["~90-94%","Intermediate."],"Stage IIB":["~85-87%","Higher risk."],"Stage IIC":["~80-82%","Thick ulcerated."],"Stage IIIA":["~88-93%","Low-volume occult."],"Stage IIIB":["~77-83%","Intermediate nodal."],"Stage IIIC":["~60-69%","Higher-risk regional."],"Stage IIID":["~30-35%","Thick ulcerated + N3."],"Stage IV":["~30-35%","IO improves survival."]},
+  note:"AJCC 8th pathologic Stage IIIA-IIID matrix."},
+  paraganglioma:{name:"Paraganglioma / PPGL",sub:"Neuroendocrine TNM (AJCC)",qs:[
+    {id:"Site",title:"Subtype / Origin",opts:[{c:"Symp",l:"Sympathetic / Pheo",d:"Adrenal or retroperitoneal/pelvic"},{c:"Para",l:"Head & Neck (Parasymp.)",d:"Carotid body, glomus, vagal"}]},
+    ...qTNM(
+      [{c:"T1",l:"T1 <=5cm",d:"Localized to origin"},{c:"T2",l:"T2 >5cm or extra-adrenal",d:"Larger / invasive"},{c:"T3",l:"T3 Local invasion",d:"Adjacent structures"}],
+      [{c:"N0",l:"N0 None",d:"No nodal spread"},{c:"N1",l:"N1 Positive",d:"Regional nodes"}],
+      [{c:"M0",l:"M0 None",d:"No distant spread"},{c:"M1a",l:"M1a Bone only",d:"Osseous metastases"},{c:"M1b",l:"M1b Viscera/LN",d:"Other distant sites"}]
+    )
+  ],calc:a=>a.M!=="M0"?"Stage IV":a.N==="N1"?"Stage III":a.T==="T3"?"Stage III":a.T==="T2"?"Stage II":"Stage I",
+  prog:{"Stage I":["~80-90%+ (10-yr OS)","Indolent localized behavior."],"Stage II":["~75-85% (10-yr OS)","Monitor catecholamines/genetics."],"Stage III":["~55-65% (10-yr OS)","Regional/local invasion."],"Stage IV":["~20-35% (10-yr OS)","Metastatic; SDHB/genetics matter."]},
+  note:"PPGL TNM & genetics (e.g., SDHB) guide surveillance; ~10-yr OS context shown."},
+  salivary:{name:"Salivary Gland",sub:"Major/Minor + Subtypes (AJCC 8th)",qs:[
+    {id:"Sub",title:"Gland & Histology Subtype",opts:[
+      {c:"Parotid-MEC",l:"Parotid - Mucoepidermoid",d:"Most common major gland Ca"},
+      {c:"Parotid-ACC",l:"Parotid - Adenoid Cystic",d:"Perineural / late relapse"},
+      {c:"Submand-SDC",l:"Submandibular - Salivary Duct",d:"Higher-risk subtype"},
+      {c:"Subling-Minor",l:"Sublingual / Minor Gland",d:"Higher proportion malignant"}
+    ]},
+    ...qTNM(
+      [{c:"Tis",l:"Tis In situ",d:"Ductal CIS"},{c:"T1",l:"T1 <=2cm",d:"No extraparenchymal ext."},{c:"T2",l:"T2 >2-4cm",d:"No extraparenchymal ext."},{c:"T3",l:"T3 >4cm or ext.",d:"Soft tissue / minor ext."},{c:"T4a",l:"T4a Moderately adv.",d:"Skin/mandible/ear/VII nerve"},{c:"T4b",l:"T4b Very adv.",d:"Skull base/pterygoid/carotid"}],
+      [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 1 ipsi <=3cm ENE-",d:"Single node"},{c:"N2",l:"N2 >3-6cm/multi/ENE+",d:"Regional nodes"},{c:"N3",l:"N3 >6cm or ENE+",d:"Advanced nodal"}],
+      [{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Distant",d:"Metastatic"}]
+    )
+  ],calc:a=>a.M==="M1"?"Stage IVC":(a.T==="T4b"||a.N==="N3")?"Stage IVB":(a.T==="T4a"||a.N==="N2")?"Stage IVA":(a.T==="Tis"&&a.N==="N0")?"Stage 0":(a.T==="T3"||a.T==="T4a"||a.N==="N1"||a.N==="N2")?"Stage III":a.T==="T2"?"Stage II":"Stage I",
+  prog:{"Stage 0":["~95%+","In situ."],"Stage I":["~85-95%","Low-grade/small."],"Stage II":["~75-85%","Subtype/grade dependent."],"Stage III":["~55-70%","Regional/soft-tissue ext."],"Stage IVA":["~35-50%","Facial nerve/bone/multi-node."],"Stage IVB":["~20-35%","Skull base/carotid/N3."],"Stage IVC":["~15-25%","Distant spread."]},
+  note:"AJCC 8th major salivary gland grouping; grade & perineural invasion heavily affect outcomes."}
 };
 const s={k:null,i:0,a:{}};
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -216,7 +175,7 @@ function draw(){
   fill.style.width="100%";
   const stg=c.calc(s.a),p=c.prog[stg]||["Varies","Review pathology & biomarkers."];
   const badge=Object.entries(s.a).map(([k,v])=>k==="Age"?(v==="u55"?"<55":"55+"):v).join(" ");
-  app.innerHTML=`<span class="lbl">${esc(c.name)} &bull; Result</span><div class="res"><div style="font-size:.82rem;color:#0369a1;font-weight:600">Estimated Stage</div><div class="stg">${esc(stg)}</div><div class="badge">${esc(badge)}</div></div><div class="prog"><div class="t">Typical 5-Year Relative Survival</div><div class="r">${esc(p[0])}</div><div class="d">${esc(p[1])}</div></div><p class="note">${esc(c.note)}</p><button type="button" class="pbtn" id="rs">Start Over</button><button type="button" class="sbtn" id="bk">&larr; Edit Last Answer</button>`;
+  app.innerHTML=`<span class="lbl">${esc(c.name)} &bull; Result</span><div class="res"><div style="font-size:.82rem;color:#0369a1;font-weight:600">Estimated Stage</div><div class="stg">${esc(stg)}</div><div class="badge">${esc(badge)}</div></div><div class="prog"><div class="t">Typical Survival Context</div><div class="r">${esc(p[0])}</div><div class="d">${esc(p[1])}</div></div><p class="note">${esc(c.note)}</p><button type="button" class="pbtn" id="rs">Start Over</button><button type="button" class="sbtn" id="bk">&larr; Edit Last Answer</button>`;
   document.getElementById("rs").onclick=()=>{s.k=null;s.i=0;s.a={};draw();};
   document.getElementById("bk").onclick=back;
 }
