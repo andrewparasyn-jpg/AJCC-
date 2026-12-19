@@ -38,7 +38,7 @@ h2{font-size:1.12rem;margin-bottom:12px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>AJCC Cancer Stager</h1><p>Thyroid (DTC/Oncocytic/MTC/ATC), Breast, Sarcoma, H&amp;N, NMSC, Melanoma, PPGL &amp; Salivary</p></header>
+<header><h1>AJCC Cancer Stager</h1><p>Thyroid, Breast, Sarcoma (Extremity &amp; Retroperitoneal), H&amp;N, NMSC, Melanoma, PPGL &amp; Salivary</p></header>
 <div class="card"><div class="bar"><div class="fill" id="fill"></div></div><div id="app">Loading...</div></div>
 <div class="disc"><strong>Educational Tool Only:</strong> Survival estimates are population averages, not individual predictions. Confirm exact staging, subtypes, and biomarkers with pathology and oncology teams.</div>
 </div>
@@ -50,7 +50,7 @@ const D={
   thyroid:{name:"Thyroid Cancer",sub:"DTC, Oncocytic, Medullary (MTC) & Anaplastic (ATC)",qs:[
     {id:"Sub",title:"Thyroid Subtype",opts:[
       {c:"DTC",l:"Differentiated (DTC)",d:"Papillary / follicular"},
-      {c:"ONC",l:"Oncocytic (Hürthle cell)",d:"Follicular-derived variant; often lower RAI avidity"},
+      {c:"ONC",l:"Oncocytic (Hurthle cell)",d:"Follicular-derived variant; often lower RAI avidity"},
       {c:"MTC",l:"Medullary (MTC)",d:"Calcitonin / RET-associated"},
       {c:"ATC",l:"Anaplastic (Undifferentiated)",d:"All cases are Stage IV"}
     ]},
@@ -113,7 +113,7 @@ const D={
     "ATC Stage IVB":["~10-20% (1-yr) / <10% (5-yr)","Locally advanced/nodal ATC; test BRAF V600E."],
     "ATC Stage IVC":["~5-15% (1-yr) / <5% (5-yr)","Distant spread; urgent molecular testing (e.g. BRAF)."]
   },
-  note:"AJCC 8th Edition. Oncocytic (formerly Hürthle cell) uses the follicular/DTC age cutoff but can show reduced RAI avidity. For MTC, Calcitonin & RET guide workup, germline MEN2 counseling, and targeted therapy."},
+  note:"AJCC 8th Edition. Oncocytic (formerly Hurthle cell) uses the follicular/DTC age cutoff but can show reduced RAI avidity. For MTC, Calcitonin & RET guide workup, germline MEN2 counseling, and targeted therapy."},
   breast:{name:"Breast Cancer",sub:"AJCC 8th + ER/PR/HER2/Grade",qs:[
     ...qTNM(
       [{c:"Tis",l:"Tis In situ",d:"DCIS/Paget"},{c:"T1",l:"T1 <=2cm",d:"<=20mm"},{c:"T2",l:"T2 >2-5cm",d:"20-50mm"},{c:"T3",l:"T3 >5cm",d:">50mm"},{c:"T4",l:"T4 Wall/skin",d:"Chest wall/inflammatory"}],
@@ -136,7 +136,14 @@ const D={
   },
   prog:{"Stage 0":["~99%+","Non-invasive."],"Stage IA":["~98-99%","Early invasive."],"Stage IA/IB (Biomarker-adj.)":["~94-98%","HR+/HER2- low-grade shift."],"Stage IIA":["~90-95%","Subtype-guided therapy."],"Stage IIB":["~85-90%","Favorable outlook."],"Stage IIB/IIIA (HER2+)":["~80-90%","HER2-targeted benefit."],"Stage IIIA":["~75-85%","Neoadjuvant/adjuvant."],"Stage IIIB":["~65-75%","Local/regional."],"Stage IIIB (Biomarker-adj.)":["~45-65%","Higher early recurrence risk."],"Stage IIIC":["~55-65%","Extensive nodal."],"Stage IV":["~30-35%","Varies by HR/HER2/ADC."]},
   note:"Simplified AJCC 8th biomarker shift; verify exact prognostic table & genomics."},
-  sarcoma:{name:"Soft Tissue Sarcoma",sub:"Trunk/Extremities (AJCC 8th)",qs:[
+  sarcoma:{name:"Soft Tissue Sarcoma",sub:"Trunk/Extremities + Histology (AJCC 8th)",qs:[
+    {id:"Histo",title:"Histology Subtype",opts:[
+      {c:"UPS",l:"UPS / MFH",d:"Undifferentiated pleomorphic sarcoma"},
+      {c:"LPS-Ext",l:"Liposarcoma (Myxoid/WD/DD)",d:"MDM2 amplification varies by subtype"},
+      {c:"LMS-Ext",l:"Leiomyosarcoma",d:"Smooth muscle differentiation"},
+      {c:"Synovial",l:"Synovial Sarcoma",d:"SS18-SSX fusion; chemosensitive"},
+      {c:"Other-Ext",l:"Other Extremity STS",d:"Angiosarcoma, MPNST, fibrosarcoma"}
+    ]},
     ...qTNM(
       [{c:"T1",l:"T1 <=5cm",d:"Small"},{c:"T2",l:"T2 >5-10cm",d:"Moderate"},{c:"T3",l:"T3 >10-15cm",d:"Large"},{c:"T4",l:"T4 >15cm",d:"Very large"}],
       [{c:"N0",l:"N0 None",d:"No nodal spread"},{c:"N1",l:"N1 Positive",d:"Regional nodes"}],
@@ -145,7 +152,35 @@ const D={
     {id:"G",title:"Grade (FNCLCC)",opts:[{c:"G1",l:"G1 Low",d:"Well-diff"},{c:"G2",l:"G2 Interm.",d:"Moderately diff"},{c:"G3",l:"G3 High",d:"Poorly diff"}]}
   ],calc:a=>(a.M==="M1"||a.N==="N1")?"Stage IV":a.G==="G1"?(a.T==="T1"?"Stage IA":"Stage IB"):a.T==="T1"?"Stage II":a.T==="T2"?"Stage IIIA":"Stage IIIB",
   prog:{"Stage IA":["~90%+","Low metastatic risk."],"Stage IB":["~80-85%","Watch local control."],"Stage II":["~70-75%","Margins/RT key."],"Stage IIIA":["~55-65%","Multimodal care."],"Stage IIIB":["~40-55%","Higher distant risk."],"Stage IV":["~15-25%","Subtype-dependent."]},
-  note:"Trunk/extremity sarcoma baseline."},
+  note:"Trunk/extremity sarcoma baseline; histology subtype and FNCLCC grade strongly shape systemic and radiation strategy."},
+  retro_sarcoma:{name:"Retroperitoneal Sarcoma",sub:"AJCC 8th Ch. 44 + Histology (N1 -> IIIB)",qs:[
+    {id:"Histo",title:"Histology Subtype",opts:[
+      {c:"WDLPS",l:"Well-Diff Liposarcoma",d:"MDM2+; low metastatic, local relapse risk"},
+      {c:"DDLPS",l:"Dedifferentiated Liposarcoma",d:"MDM2+; higher systemic & local risk"},
+      {c:"LMS-RP",l:"Leiomyosarcoma",d:"Vascular/retroperitoneal; liver/lung spread"},
+      {c:"SFT-Other",l:"SFT / Other RP STS",d:"Solitary fibrous tumor, MPNST, other"}
+    ]},
+    ...qTNM(
+      [{c:"T1",l:"T1 <=5cm",d:"Uncommon at diagnosis"},{c:"T2",l:"T2 >5-10cm",d:"Retroperitoneal"},{c:"T3",l:"T3 >10-15cm",d:"Retroperitoneal"},{c:"T4",l:"T4 >15cm",d:"Most common size bracket"}],
+      [{c:"N0",l:"N0 None",d:"No regional nodes"},{c:"N1",l:"N1 Positive",d:"Regional nodes (Stage IIIB)"}],
+      [{c:"M0",l:"M0 None",d:"No distant spread"},{c:"M1",l:"M1 Distant",d:"Distant metastasis"}]
+    ),
+    {id:"G",title:"Grade (FNCLCC)",opts:[{c:"G1",l:"G1 Low",d:"Well-diff"},{c:"G2",l:"G2 Interm.",d:"Moderately diff"},{c:"G3",l:"G3 High",d:"Poorly diff"}]}
+  ],calc:a=>{
+    if(a.M==="M1")return"Stage IV";
+    if(a.N==="N1")return"Stage IIIB";
+    if(a.G==="G1")return a.T==="T1"?"Stage IA":"Stage IB";
+    return a.T==="T1"?"Stage II":a.T==="T2"?"Stage IIIA":"Stage IIIB";
+  },
+  prog:{
+    "Stage IA":["~65-70% (5-yr OS)","Low-grade localized; margin control matters."],
+    "Stage IB":["~60-65% (5-yr OS)","Low-grade larger tumor; local recurrence is main risk."],
+    "Stage II":["~45-50% (5-yr OS)","Higher-grade <=5cm."],
+    "Stage IIIA":["~45-55% (5-yr OS)","Higher-grade >5-10cm."],
+    "Stage IIIB":["~35-45% (5-yr OS)","Large high-grade or N1 regional disease."],
+    "Stage IV":["~10-15% (5-yr OS)","Metastatic; histology subtype (e.g., LPS, LMS) drives care."]
+  },
+  note:"AJCC 8th RP STS: N1M0 is Stage IIIB (unlike extremity N1M0 -> Stage IV). En-bloc resection (R0/R1 vs R2 margins) and histology drive outcomes."},
   headneck:{name:"Head & Neck (non-HPV)",sub:"Oral/Larynx baseline (AJCC 8th)",qs:qTNM(
     [{c:"Tis",l:"Tis In situ",d:"Epithelium"},{c:"T1",l:"T1 <=2cm",d:"Small"},{c:"T2",l:"T2 >2-4cm",d:"Moderate"},{c:"T3",l:"T3 >4cm",d:"Large"},{c:"T4a",l:"T4a Local+",d:"Bone/skin"},{c:"T4b",l:"T4b Very adv.",d:"Skull/carotid"}],
     [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 <=3cm",d:"1 ipsi"},{c:"N2",l:"N2 >3-6/multi",d:"Nodes"},{c:"N3",l:"N3 >6cm/ENE",d:"Advanced"}],
