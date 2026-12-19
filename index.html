@@ -38,7 +38,7 @@ h2{font-size:1.12rem;margin-bottom:12px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>AJCC Cancer Stager</h1><p>Thyroid (DTC/MTC/ATC), Breast, Sarcoma, H&amp;N, NMSC, Melanoma, PPGL &amp; Salivary</p></header>
+<header><h1>AJCC Cancer Stager</h1><p>Thyroid (DTC/Oncocytic/MTC/ATC), Breast, Sarcoma, H&amp;N, NMSC, Melanoma, PPGL &amp; Salivary</p></header>
 <div class="card"><div class="bar"><div class="fill" id="fill"></div></div><div id="app">Loading...</div></div>
 <div class="disc"><strong>Educational Tool Only:</strong> Survival estimates are population averages, not individual predictions. Confirm exact staging, subtypes, and biomarkers with pathology and oncology teams.</div>
 </div>
@@ -47,15 +47,16 @@ h2{font-size:1.12rem;margin-bottom:12px}
 const app=document.getElementById("app"),fill=document.getElementById("fill");
 const qTNM=(t,n,m)=>[{id:"T",title:"Primary Tumor (T)",opts:t},{id:"N",title:"Regional Nodes (N)",opts:n},{id:"M",title:"Distant Metastasis (M)",opts:m}];
 const D={
-  thyroid:{name:"Thyroid Cancer",sub:"DTC, Medullary (MTC) & Anaplastic (ATC)",qs:[
+  thyroid:{name:"Thyroid Cancer",sub:"DTC, Oncocytic, Medullary (MTC) & Anaplastic (ATC)",qs:[
     {id:"Sub",title:"Thyroid Subtype",opts:[
-      {c:"DTC",l:"Differentiated (DTC)",d:"Papillary / follicular / oncocytic"},
+      {c:"DTC",l:"Differentiated (DTC)",d:"Papillary / follicular"},
+      {c:"ONC",l:"Oncocytic (Hürthle cell)",d:"Follicular-derived variant; often lower RAI avidity"},
       {c:"MTC",l:"Medullary (MTC)",d:"Calcitonin / RET-associated"},
       {c:"ATC",l:"Anaplastic (Undifferentiated)",d:"All cases are Stage IV"}
     ]},
-    {id:"Age",when:a=>a.Sub==="DTC",title:"Age at Diagnosis (DTC only)",opts:[
-      {c:"u55",l:"Under 55",d:"DTC Stage I or II"},
-      {c:"55p",l:"55 or older",d:"DTC Stage I-IVB"}
+    {id:"Age",when:a=>a.Sub==="DTC"||a.Sub==="ONC",title:"Age at Diagnosis (DTC / Oncocytic)",opts:[
+      {c:"u55",l:"Under 55",d:"Stage I or II"},
+      {c:"55p",l:"55 or older",d:"Stage I-IVB"}
     ]},
     {id:"Calc",when:a=>a.Sub==="MTC",title:"Baseline Calcitonin Level (MTC)",opts:[
       {c:"Calc:<20",l:"<20 pg/mL",d:"Low / near-normal (low nodal risk)"},
@@ -87,7 +88,9 @@ const D={
       if(a.T==="T2"||a.T==="T3a"||a.T==="T3b")return"MTC Stage II";
       return"MTC Stage I";
     }
-    return a.Age==="u55"?(a.M==="M1"?"Stage II":"Stage I"):a.M==="M1"?"Stage IVB":a.T==="T4b"?"Stage IVA":a.T==="T4a"?"Stage III":(a.T==="T3a"||a.T==="T3b"||a.N!=="N0")?"Stage II":"Stage I";
+    const pfx=a.Sub==="ONC"?"Oncocytic ":"";
+    const base=a.Age==="u55"?(a.M==="M1"?"Stage II":"Stage I"):a.M==="M1"?"Stage IVB":a.T==="T4b"?"Stage IVA":a.T==="T4a"?"Stage III":(a.T==="T3a"||a.T==="T3b"||a.N!=="N0")?"Stage II":"Stage I";
+    return pfx+base;
   },
   prog:{
     "Stage I":["~98-99%+","DTC localized/younger age."],
@@ -95,6 +98,11 @@ const D={
     "Stage III":["~70-85%","DTC T4a; surgery & RAI."],
     "Stage IVA":["~50-70%","DTC T4b; multimodal care."],
     "Stage IVB":["~35-55%","DTC distant spread."],
+    "Oncocytic Stage I":["~95-98%","Localized oncocytic carcinoma; angioinvasion matters."],
+    "Oncocytic Stage II":["~80-92%","Watch margin/vascular invasion & RAI avidity."],
+    "Oncocytic Stage III":["~60-75%","T4a extension; surgical control key."],
+    "Oncocytic Stage IVA":["~40-60%","T4b invasion; multimodal care."],
+    "Oncocytic Stage IVB":["~25-45%","Distant spread; assess FDG-PET & molecular targets."],
     "MTC Stage I":["~95%+","Localized medullary thyroid cancer."],
     "MTC Stage II":["~90-95%","Node-negative MTC >2 cm."],
     "MTC Stage III":["~80-90%","Central neck node involvement (N1a)."],
@@ -105,7 +113,7 @@ const D={
     "ATC Stage IVB":["~10-20% (1-yr) / <10% (5-yr)","Locally advanced/nodal ATC; test BRAF V600E."],
     "ATC Stage IVC":["~5-15% (1-yr) / <5% (5-yr)","Distant spread; urgent molecular testing (e.g. BRAF)."]
   },
-  note:"AJCC 8th Edition. For MTC, Calcitonin & RET do not alter the anatomic stage group but guide workup, germline MEN2 counseling, and targeted therapy eligibility."},
+  note:"AJCC 8th Edition. Oncocytic (formerly Hürthle cell) uses the follicular/DTC age cutoff but can show reduced RAI avidity. For MTC, Calcitonin & RET guide workup, germline MEN2 counseling, and targeted therapy."},
   breast:{name:"Breast Cancer",sub:"AJCC 8th + ER/PR/HER2/Grade",qs:[
     ...qTNM(
       [{c:"Tis",l:"Tis In situ",d:"DCIS/Paget"},{c:"T1",l:"T1 <=2cm",d:"<=20mm"},{c:"T2",l:"T2 >2-5cm",d:"20-50mm"},{c:"T3",l:"T3 >5cm",d:">50mm"},{c:"T4",l:"T4 Wall/skin",d:"Chest wall/inflammatory"}],
