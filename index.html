@@ -1,957 +1,174 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="AJCC Stager">
-  <meta name="theme-color" content="#0f172a">
-  <title>AJCC Cancer Staging Guide</title>
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --primary: #0284c7;
-      --primary-dark: #0369a1;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --accent: #e0f2fe;
-      --prog-bg: #f0fdf4;
-      --prog-border: #bbf7d0;
-      --prog-text: #166534;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 520px;
-      margin: 20px auto 40px;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    header h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    header p {
-      font-size: 0.875rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-
-    .step-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--primary);
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    h2 {
-      font-size: 1.15rem;
-      margin-bottom: 14px;
-    }
-
-    .option-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .btn-option {
-      width: 100%;
-      text-align: left;
-      padding: 14px 16px;
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.95rem;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .btn-option strong { display: block; font-size: 1rem; margin-bottom: 2px; }
-    .btn-option span { font-size: 0.82rem; color: var(--muted); line-height: 1.3; display: block; }
-
-    .btn-option:active {
-      background: var(--accent);
-      border-color: var(--primary);
-      color: var(--primary-dark);
-    }
-
-    .btn-primary, .btn-secondary {
-      width: 100%;
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-      margin-top: 12px;
-    }
-
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-secondary { background: #e2e8f0; color: var(--text); }
-
-    .result-box {
-      text-align: center;
-      padding: 22px 16px;
-      background: var(--accent);
-      border-radius: 14px;
-      border: 2px solid var(--primary);
-      margin-bottom: 14px;
-    }
-
-    .result-stage {
-      font-size: 2.1rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin: 6px 0;
-    }
-
-    .tnm-badge {
-      display: inline-block;
-      background: #0f172a;
-      color: #fff;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.92rem;
-      padding: 6px 12px;
-      border-radius: 8px;
-      margin-top: 8px;
-    }
-
-    .prognosis-box {
-      background: var(--prog-bg);
-      border: 1.5px solid var(--prog-border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-
-    .prognosis-title {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--prog-text);
-      margin-bottom: 4px;
-    }
-
-    .prognosis-rate {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: #14532d;
-      margin-bottom: 4px;
-    }
-
-    .prognosis-desc, .note-text {
-      font-size: 0.86rem;
-      line-height: 1.42;
-    }
-
-    .prognosis-desc { color: #166534; }
-    .note-text { color: #334155; margin-bottom: 14px; }
-
-    .disclaimer {
-      font-size: 0.78rem;
-      color: var(--danger);
-      background: var(--danger-bg);
-      border: 1px solid #fecaca;
-      border-radius: 10px;
-      padding: 10px 12px;
-      line-height: 1.4;
-    }
-
-    .progress-bar {
-      height: 6px;
-      background: #e2e8f0;
-      border-radius: 99px;
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--primary);
-      width: 10%;
-      transition: width 0.25s ease;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AJCC Stager">
+<title>AJCC Cancer Stager</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#f1f5f9;color:#0f172a;padding:16px;min-height:100vh;display:flex;justify-content:center}
+.wrap{width:100%;max-width:520px;margin:12px auto 40px}
+header{text-align:center;margin-bottom:14px}
+header h1{font-size:1.45rem}
+header p{font-size:.85rem;color:#64748b;margin-top:4px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px;box-shadow:0 4px 12px rgba(15,23,42,.06);margin-bottom:14px}
+.bar{height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.fill{height:100%;background:#0284c7;width:10%;transition:width .2s}
+.lbl{font-size:.72rem;font-weight:700;text-transform:uppercase;color:#0284c7;margin-bottom:4px;display:block}
+h2{font-size:1.12rem;margin-bottom:12px}
+.grid{display:flex;flex-direction:column;gap:8px}
+.opt{width:100%;text-align:left;padding:12px 14px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;cursor:pointer}
+.opt strong{display:block;font-size:.96rem}
+.opt span{display:block;font-size:.8rem;color:#64748b;margin-top:2px}
+.pbtn,.sbtn{width:100%;padding:13px;border:none;border-radius:12px;font-size:.96rem;font-weight:600;cursor:pointer;margin-top:10px}
+.pbtn{background:#0284c7;color:#fff}
+.sbtn{background:#e2e8f0;color:#0f172a}
+.res{text-align:center;padding:18px;background:#e0f2fe;border:2px solid #0284c7;border-radius:14px;margin-bottom:12px}
+.stg{font-size:1.85rem;font-weight:800;color:#0369a1;margin:4px 0}
+.badge{display:inline-block;background:#0f172a;color:#fff;font-family:monospace;font-size:.85rem;padding:5px 10px;border-radius:8px;margin-top:6px}
+.prog{background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.prog .t{font-size:.72rem;font-weight:700;text-transform:uppercase;color:#166534}
+.prog .r{font-size:1.15rem;font-weight:800;color:#14532d;margin:2px 0}
+.prog .d{font-size:.84rem;color:#166534;line-height:1.35}
+.note{font-size:.84rem;color:#334155;line-height:1.4;margin-bottom:10px}
+.disc{font-size:.76rem;color:#dc2626;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;line-height:1.35}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>AJCC Cancer Stager</h1>
-      <p>9 Cancer Sites &bull; TNM &amp; 5-Year Prognosis</p>
-    </header>
-
-    <div class="card" id="app-card">
-      <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
-      <div id="content">Loading staging options...</div>
-    </div>
-
-    <div class="disclaimer">
-      <strong>Educational Tool Only:</strong> Survival rates are population averages (typically 5-year relative survival) and do not predict any individual&apos;s outcome. Exact staging and prognosis depend on pathology, biomarkers, age, overall health, and treatment response.
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      const contentEl = document.getElementById("content");
-      const progressEl = document.getElementById("progress");
-
-      window.addEventListener("error", function (event) {
-        if (contentEl) {
-          contentEl.innerHTML =
-            '<span class="step-label">Script Error</span>' +
-            '<h2>Could not render app</h2>' +
-            '<p class="note-text">' + escapeHtml(event.message || "Unknown error") + '</p>';
-        }
-      });
-
-      const CANCER_DATA = {
-        thyroid: {
-          name: "Thyroid Cancer",
-          subtitle: "Differentiated (AJCC 8th Ed. - Age & TNM)",
-          questions: [
-            {
-              id: "Age",
-              title: "Patient Age at Diagnosis",
-              options: [
-                { code: "under55", label: "Under 55 years old", desc: "Differentiated thyroid cancer uses Stage I or II below age 55." },
-                { code: "55plus", label: "55 years or older", desc: "Uses Stage I through IVB based on T, N, and M." }
-              ]
-            },
-            {
-              id: "T",
-              title: "Primary Tumor Size & Extent (T)",
-              options: [
-                { code: "T1", label: "T1 - <= 2 cm", desc: "Confined to the thyroid gland." },
-                { code: "T2", label: "T2 - > 2 cm to <= 4 cm", desc: "Confined to the thyroid gland." },
-                { code: "T3a", label: "T3a - > 4 cm", desc: "Confined to the thyroid gland." },
-                { code: "T3b", label: "T3b - Strap muscles", desc: "Gross invasion into strap muscles." },
-                { code: "T4a", label: "T4a - Nearby neck structures", desc: "Subcutaneous tissue, larynx, trachea, esophagus, or recurrent laryngeal nerve." },
-                { code: "T4b", label: "T4b - Spine / major vessels", desc: "Prevertebral fascia or carotid/mediastinal vessels." }
-              ]
-            },
-            {
-              id: "N",
-              title: "Regional Lymph Nodes (N)",
-              options: [
-                { code: "N0", label: "N0 - No nodes", desc: "No regional lymph node metastasis." },
-                { code: "N1a", label: "N1a - Central neck nodes", desc: "Level VI or VII." },
-                { code: "N1b", label: "N1b - Lateral neck nodes", desc: "Level I-V or retropharyngeal nodes." }
-              ]
-            },
-            {
-              id: "M",
-              title: "Distant Metastasis (M)",
-              options: [
-                { code: "M0", label: "M0 - No distant spread", desc: "No distant metastasis." },
-                { code: "M1", label: "M1 - Distant metastasis", desc: "Spread to distant organs such as lungs or bone." }
-              ]
-            }
-          ],
-          calculate: function (a) {
-            if (a.Age === "under55") return a.M === "M1" ? "Stage II" : "Stage I";
-            if (a.M === "M1") return "Stage IVB";
-            if (a.T === "T4b") return "Stage IVA";
-            if (a.T === "T4a") return "Stage III";
-            if (a.T === "T3a" || a.T === "T3b" || a.N === "N1a" || a.N === "N1b") return "Stage II";
-            if ((a.T === "T1" || a.T === "T2") && a.N === "N0") return "Stage I";
-            return "Stage Indeterminate";
-          },
-          prognosis: {
-            "Stage I": { rate: "~98-99%+", desc: "Excellent long-term outlook with standard therapy." },
-            "Stage II": { rate: "~95-98% (<55) / ~85-95% (55+)", desc: "Generally favorable prognosis, especially in younger patients." },
-            "Stage III": { rate: "~70-85%", desc: "Locally advanced disease; depends on resection and RAI response." },
-            "Stage IVA": { rate: "~50-70%", desc: "Extensive local invasion; multimodal care." },
-            "Stage IVB": { rate: "~35-55%", desc: "Distant metastatic disease; varies by site and molecular profile." }
-          },
-          note: "Differentiated (papillary/follicular) baseline. Medullary and anaplastic thyroid cancers use separate systems."
-        },
-        sarcoma: {
-          name: "Soft Tissue Sarcoma",
-          subtitle: "Trunk & Extremities (AJCC 8th Ed. - TNM + Grade)",
-          questions: [
-            {
-              id: "T",
-              title: "Primary Tumor Size (T)",
-              options: [
-                { code: "T1", label: "T1 - <= 5 cm", desc: "Greatest dimension 5 cm or smaller." },
-                { code: "T2", label: "T2 - > 5 cm to <= 10 cm", desc: "More than 5 cm up to 10 cm." },
-                { code: "T3", label: "T3 - > 10 cm to <= 15 cm", desc: "More than 10 cm up to 15 cm." },
-                { code: "T4", label: "T4 - > 15 cm", desc: "Larger than 15 cm." }
-              ]
-            },
-            {
-              id: "N",
-              title: "Regional Lymph Nodes (N)",
-              options: [
-                { code: "N0", label: "N0 - No regional nodes", desc: "No regional lymph node metastasis (or unknown)." },
-                { code: "N1", label: "N1 - Regional nodes positive", desc: "Metastasis in regional lymph node(s)." }
-              ]
-            },
-            {
-              id: "M",
-              title: "Distant Metastasis (M)",
-              options: [
-                { code: "M0", label: "M0 - No distant spread", desc: "No distant metastasis." },
-                { code: "M1", label: "M1 - Distant metastasis", desc: "Spread to distant organs." }
-              ]
-            },
-            {
-              id: "G",
-              title: "Histologic Grade (G)",
-              options: [
-                { code: "G1", label: "G1 - Low Grade", desc: "FNCLCC Grade 1." },
-                { code: "G2", label: "G2 - Intermediate Grade", desc: "FNCLCC Grade 2." },
-                { code: "G3", label: "G3 - High Grade", desc: "FNCLCC Grade 3." }
-              ]
-            }
-          ],
-          calculate: function (a) {
-            if (a.M === "M1" || a.N === "N1") return "Stage IV";
-            if (a.G === "G1") return a.T === "T1" ? "Stage IA" : "Stage IB";
-            if (a.T === "T1") return "Stage II";
-            if (a.T === "T2") return "Stage IIIA";
-            if (a.T === "T3" || a.T === "T4") return "Stage IIIB";
-            return "Stage Indeterminate";
-          },
-          prognosis: {
-            "Stage IA": { rate: "~90%+", desc: "Small, low-grade tumor; very favorable after excision." },
-            "Stage IB": { rate: "~80-85%", desc: "Larger low-grade tumor; monitor for local recurrence." },
-            "Stage II": { rate: "~70-75%", desc: "Small higher-grade tumor; margins and radiation matter." },
-            "Stage IIIA": { rate: "~55-65%", desc: "Intermediate-to-large high-grade sarcoma." },
-            "Stage IIIB": { rate: "~40-55%", desc: "Large high-grade tumor with higher metastatic risk." },
-            "Stage IV": { rate: "~15-25%", desc: "Nodal or distant disease; varies by subtype." }
-          },
-          note: "Trunk and extremities baseline. Retroperitoneal, visceral, and bone sarcomas differ."
-        },
-        breast: {
-          name: "Breast Cancer",
-          subtitle: "Anatomic TNM (8th Ed. baseline)",
-          questions: [
-            {
-              id: "T",
-              title: "Primary Tumor Size & Extent (T)",
-              options: [
-                { code: "Tis", label: "Tis - Carcinoma in situ", desc: "DCIS or Paget without invasive tumor." },
-                { code: "T1", label: "T1 - <= 2 cm", desc: "20 mm or smaller." },
-                { code: "T2", label: "T2 - > 2 cm to <= 5 cm", desc: "More than 20 mm up to 50 mm." },
-                { code: "T3", label: "T3 - > 5 cm", desc: "More than 50 mm." },
-                { code: "T4", label: "T4 - Chest wall / skin", desc: "Chest wall, ulceration, edema, or inflammatory." }
-              ]
-            },
-            {
-              id: "N",
-              title: "Regional Lymph Nodes (N)",
-              options: [
-                { code: "N0", label: "N0 - No nodal metastasis", desc: "No regional lymph node metastases." },
-                { code: "N1", label: "N1 - 1-3 axillary nodes", desc: "Movable ipsilateral level I/II axillary nodes." },
-                { code: "N2", label: "N2 - Fixed nodes / 4-9 nodes", desc: "Fixed/matted nodes or 4-9 nodes." },
-                { code: "N3", label: "N3 - Infraclavicular / >= 10 nodes", desc: "Infraclavicular, supraclavicular, or >= 10 nodes." }
-              ]
-            },
-            {
-              id: "M",
-              title: "Distant Metastasis (M)",
-              options: [
-                { code: "M0", label: "M0 - No distant spread", desc: "No distant metastases." },
-                { code: "M1", label: "M1 - Distant metastasis", desc: "Spread to distant organs." }
-              ]
-            }
-          ],
-          calculate: function (a) {
-            if (a.M === "M1") return "Stage IV";
-            if (a.T === "Tis" && a.N === "N0") return "Stage 0";
-            if (a.N === "N3") return "Stage IIIC";
-            if (a.T === "T4" && (a.N === "N0" || a.N === "N1" || a.N === "N2")) return "Stage IIIB";
-            if (a.N === "N2") return "Stage IIIA";
-            if (a.T === "T3" && a.N === "N1") return "Stage IIIA";
-            if ((a.T === "T2" && a.N === "N1") || (a.T === "T3" && a.N === "N0")) return "Stage IIB";
-            if ((a.T === "T1" && a.N === "N1") || (a.T === "T2" && a.N === "N0")) return "Stage IIA";
-            if (a.T === "T1" && a.N === "N0") return "Stage IA";
-            return "Requires Prognostic Factors";
-          },
-          prognosis: {
-            "Stage 0": { rate: "~99%+", desc: "Non-invasive disease (DCIS)." },
-            "Stage IA": { rate: "~98-99%", desc: "Early invasive cancer." },
-            "Stage IIA": { rate: "~90-95%", desc: "Strongly influenced by ER/PR/HER2 status." },
-            "Stage IIB": { rate: "~85-90%", desc: "Favorable overall prognosis." },
-            "Stage IIIA": { rate: "~75-85%", desc: "Locally advanced; systemic therapy improves outcomes." },
-            "Stage IIIB": { rate: "~65-75%", desc: "Locally advanced with skin/chest wall involvement." },
-            "Stage IIIC": { rate: "~55-65%", desc: "Extensive regional nodal involvement." },
-            "Stage IV": { rate: "~30-35%", desc: "Metastatic disease; varies by subtype." }
-          },
-          note: "AJCC breast staging also integrates Grade, HER2, ER, PR, and multigene panels."
-        },
-        colon: {
-          name: "Colon & Rectum Cancer",
-          subtitle: "Anatomic TNM (8th Ed. / v9)",
-          questions: [
-            {
-              id: "T",
-              title: "Depth of Tumor Invasion (T)",
-              options: [
-                { code: "Tis", label: "Tis - Carcinoma in situ", desc: "Intramucosal carcinoma." },
-                { code: "T1", label: "T1 - Submucosa", desc: "Invades submucosa." },
-                { code: "T2", label: "T2 - Muscularis propria", desc: "Invades muscularis propria." },
-                { code: "T3", label: "T3 - Pericolorectal tissues", desc: "Invades through muscularis propria." },
-                { code: "T4a", label: "T4a - Visceral peritoneum", desc: "Invades through visceral peritoneum." },
-                { code: "T4b", label: "T4b - Adjacent organs", desc: "Invades or adheres to adjacent organs." }
-              ]
-            },
-            {
-              id: "N",
-              title: "Regional Lymph Nodes (N)",
-              options: [
-                { code: "N0", label: "N0 - No nodes", desc: "No regional lymph node metastasis." },
-                { code: "N1", label: "N1 - 1-3 nodes", desc: "1-3 nodes positive or tumor deposits." },
-                { code: "N2a", label: "N2a - 4-6 nodes", desc: "4-6 regional nodes positive." },
-                { code: "N2b", label: "N2b - 7+ nodes", desc: "7 or more regional nodes positive." }
-              ]
-            },
-            {
-              id: "M",
-              title: "Distant Metastasis (M)",
-              options: [
-                { code: "M0", label: "M0 - No distant spread", desc: "No distant metastasis." },
-                { code: "M1a", label: "M1a - 1 site/organ", desc: "One organ without peritoneal spread." },
-                { code: "M1b", label: "M1b - 2+ sites/organs", desc: "Two or more organs without peritoneal spread." },
-                { code: "M1c", label: "M1c - Peritoneum", desc: "Peritoneal surface alone or with other organs." }
-              ]
-            }
-          ],
-          calculate: function (a) {
-            if (a.M === "M1a") return "Stage IVA";
-            if (a.M === "M1b") return "Stage IVB";
-            if (a.M === "M1c") return "Stage IVC";
-            if (a.T === "Tis" && a.N === "N0") return "Stage 0";
-            if (a.N === "N0") {
-              if (a.T === "T1" || a.T === "T2") return "Stage I";
-              if (a.T === "T3") return "Stage IIA";
-              if (a.T === "T4a") return "Stage IIB";
-              if (a.T === "T4b") return "Stage IIC";
-            }
-            if ((a.T === "T1" || a.T === "T2") && a.N === "N1") return "Stage IIIA";
-            if (a.T === "T1" && a.N === "N2a") return "Stage IIIA";
-            if ((a.T === "T3" || a.T === "T4a") && a.N === "N1") return "Stage IIIB";
-            if ((a.T === "T2" || a.T === "T3") && a.N === "N2a") return "Stage IIIB";
-            if ((a.T === "T1" || a.T === "T2") && a.N === "N2b") return "Stage IIIB";
-            return "Stage IIIC";
-          },
-          prognosis: {
-            "Stage 0": { rate: "~95%+", desc: "Confined to mucosa." },
-            "Stage I": { rate: "~90-92%", desc: "Localized disease." },
-            "Stage IIA": { rate: "~80-87%", desc: "Through muscular wall without nodal spread." },
-            "Stage IIB": { rate: "~70-75%", desc: "Peritoneal surface involvement." },
-            "Stage IIC": { rate: "~60-65%", desc: "Direct invasion of adjacent organs." },
-            "Stage IIIA": { rate: "~80-85%", desc: "Early nodal involvement." },
-            "Stage IIIB": { rate: "~65-72%", desc: "Regional nodal spread." },
-            "Stage IIIC": { rate: "~45-55%", desc: "Extensive nodal or T4 disease." },
-            "Stage IVA": { rate: "~15-20%", desc: "Single-organ metastasis." },
-            "Stage IVB": { rate: "~10-15%", desc: "Multiple distant organ metastases." },
-            "Stage IVC": { rate: "~8-12%", desc: "Peritoneal metastasis." }
-          },
-          note: "Confirm exact regional lymph node counts and peritoneal involvement on pathology."
-        },
-        lung: {
-          name: "Lung Cancer (NSCLC)",
-          subtitle: "AJCC Version 9",
-          questions: [
-            {
-              id: "T",
-              title: "Primary Tumor Size & Extent (T)",
-              options: [
-                { code: "Tis", label: "Tis - Carcinoma in situ", desc: "In situ carcinoma." },
-                { code: "T1", label: "T1 - <= 3 cm", desc: "Surrounded by lung/visceral pleura." },
-                { code: "T2", label: "T2 - > 3 cm to <= 5 cm", desc: "Or main bronchus / visceral pleura." },
-                { code: "T3", label: "T3 - > 5 cm to <= 7 cm", desc: "Or chest wall / same-lobe nodule." },
-                { code: "T4", label: "T4 - > 7 cm or major invasion", desc: "Mediastinum, heart, trachea, or other ipsilateral lobe nodule." }
-              ]
-            },
-            {
-              id: "N",
-              title: "Regional Lymph Nodes (N)",
-              options: [
-                { code: "N0", label: "N0 - No nodes", desc: "No regional lymph node metastasis." },
-                { code: "N1", label: "N1 - Ipsilateral peribronchial / hilar", desc: "Ipsilateral hilar nodes." },
-                { code: "N2a", label: "N2a - Single N2 station", desc: "Single ipsilateral mediastinal/subcarinal station." },
-                { code: "N2b", label: "N2b - Multiple N2 stations", desc: "Multiple ipsilateral mediastinal/subcarinal stations." },
-                { code: "N3", label: "N3 - Contralateral / supraclavicular", desc: "Contralateral or supraclavicular nodes." }
-              ]
-            },
-            {
-              id: "M",
-              title: "Distant Metastasis (M)",
-              options: [
-                { code: "M0", label: "M0 - No distant spread", desc: "No distant metastasis." },
-                { code: "M1a", label: "M1a - Contralateral / effusion", desc: "Contralateral lobe or malignant effusion." },
-                { code: "M1b", label: "M1b - Single extrathoracic lesion", desc: "Single metastasis in one organ." },
-                { code: "M1c", label: "M1c - Multiple extrathoracic lesions", desc: "Multiple extrathoracic metastases." }
-              ]
-            }
-          ],
-          calculate: function (a) {
-            if (a.M === "M1c") return "Stage IVB";
-            if (a.M === "M1a" || a.M === "M1b") return "Stage IVA";
-            if (a.T === "Tis" && a.N === "N0") return "Stage 0";
-            if (a.N === "N3") return (a.T === "T3" || a.T === "T4") ? "Stage IIIC" : "Stage IIIB";
-            if (a.N === "N2b") return (a.T === "T3" || a.T === "T4") ? "Stage IIIB" : "Stage IIIA";
-            if (a.N === "N2a") {
-              if (a.T === "T1") return "Stage IIB";
-              if (a.T === "T2" || a.T === "T3") return "Stage IIIA";
-              return "Stage IIIB";
-            }
-            if (a.N === "N1") {
-              if (a.T === "T1") return "Stage IIA";
-              if (a.T === "T2") return "Stage IIB";
-              return "Stage IIIA";
-            }
-            if (a.T === "T1") return "Stage IA";
-            if (a.T === "T2") return "Stage IB / IIA";
-            if (a.T === "T3") return "Stage IIB";
-            if (a.T === "T4") return "Stage IIIA";
-            return "Stage Indeterminate";
-          },
-          prognosis: {
-            "Stage 0": { rate: "~90%+", desc: "Pre-invasive disease." },
-            "Stage IA": { rate: "~75-90%", desc: "Small localized tumor." },
-            "Stage IB / IIA": { rate: "~60-70%", desc: "Early-stage disease." },
-            "Stage IIB": { rate: "~50-55%", desc: "Larger tumor or limited nodal spread." },
-            "Stage IIIA": { rate: "~35-42%", desc: "Multimodal care is standard." },
-            "Stage IIIB": { rate: "~20-30%", desc: "Often chemoradiation plus immunotherapy." },
-            "Stage IIIC": { rate: "~13-20%", desc: "Extensive regional nodal disease." },
-            "Stage IVA": { rate: "~10-15%", desc: "Varies with driver mutations and PD-L1." },
-            "Stage IVB": { rate: "~5-10%", desc: "Targeted/immunotherapy can extend survival." }
-          },
-          note: "Version 9 separates N2a (single station) and N2b (multiple stations)."
-        },
-        melanoma: {
-          name: "Cutaneous Melanoma",
-          subtitle: "Anatomic TNM (8th Ed. baseline)",
-          questions: [
-            {
-              id: "T",
-              title: "Tumor Thickness (Breslow Depth) (T)",
-              options: [
-                { code: "Tis", label: "Tis - Melanoma in situ", desc: "Confined to epidermis." },
-                { code: "T1", label: "T1 - <= 1.0 mm", desc: "1.0 mm or less." },
-                { code: "T2", label: "T2 - > 1.0 to 2.0 mm", desc: "1.0 to 2.0 mm." },
-                { code: "T3", label: "T3 - > 2.0 to 4.0 mm", desc: "2.0 to 4.0 mm." },
-                { code: "T4", label: "T4 - > 4.0 mm", desc: "Greater than 4.0 mm." }
-              ]
-            },
-            {
-              id: "Ulc",
-              title: "Ulceration Status",
-              options: [
-                { code: "a", label: "Without Ulceration (a)", desc: "No ulceration on pathology." },
-                { code: "b", label: "With Ulceration (b)", desc: "Ulceration present." }
-              ]
-            },
-            {
-              id: "N",
-              title: "Regional Lymph Nodes (N)",
-              options: [
-                { code: "N0", label: "N0 - No nodal spread", desc: "No regional metastases." },
-                { code: "N1", label: "N1 - 1 node or in-transit", desc: "1 node or in-transit/satellite." },
-                { code: "N2", label: "N2 - 2-3 nodes", desc: "2 or 3 involved nodes." },
-                { code: "N3", label: "N3 - >= 4 nodes", desc: "4+ or matted nodes." }
-              ]
-            },
-            {
-              id: "M",
-              title: "Distant Metastasis (M)",
-              options: [
-                { code: "M0", label: "M0 - No distant spread", desc: "No distant metastasis." },
-                { code: "M1", label: "M1 - Distant metastasis", desc: "Distant spread." }
-              ]
-            }
-          ],
-          calculate: function (a) {
-            if (a.M === "M1") return "Stage IV";
-            if (a.T === "Tis" && a.N === "N0") return "Stage 0";
-            if (a.N !== "N0") return "Stage III (A-D varies)";
-            if (a.T === "T1" && a.Ulc === "a") return "Stage IA";
-            if ((a.T === "T1" && a.Ulc === "b") || (a.T === "T2" && a.Ulc === "a")) return "Stage IB";
-            if ((a.T === "T2" && a.Ulc === "b") || (a.T === "T3" && a.Ulc === "a")) return "Stage IIA";
-            if ((a.T === "T3" && a.Ulc === "b") || (a.T === "T4" && a.Ulc === "a")) return "Stage IIB";
-            if (a.T === "T4" && a.Ulc === "b") return "Stage IIC";
-            return "Stage Indeterminate";
-          },
-          prognosis: {
-            "Stage 0": { rate: "~99%+", desc: "Melanoma in situ." },
-            "Stage IA": { rate: "~98-99%", desc: "Thin non-ulcerated melanoma." },
-            "Stage IB": { rate: "~95-97%", desc: "Very favorable outlook." },
-            "Stage IIA": { rate: "~90-94%", desc: "Intermediate thickness without nodal spread." },
-            "Stage IIB": { rate: "~85-87%", desc: "Higher-risk localized disease." },
-            "Stage IIC": { rate: "~80-82%", desc: "Thick ulcerated primary melanoma." },
-            "Stage III (A-D varies)": { rate: "~35-90%", desc: "Depends on A-D subgrouping." },
-            "Stage IV": { rate: "~30-35%", desc: "Modern immunotherapy has improved survival." }
-          },
-          note: "Pathologic Stage III (A-D) depends on T, ulceration, and nodal detection."
-        },
-        prostate: {
-          name: "Prostate Cancer",
-          subtitle: "AJCC 8th Ed. (TNM + PSA + Grade Group)",
-          questions: [
-            {
-              id: "T",
-              title: "Primary Tumor Extent (T)",
-              options: [
-                { code: "T1", label: "T1 - Clinically inapparent", desc: "Not palpable on DRE." },
-                { code: "T2", label: "T2 - Confined to prostate", desc: "Palpable or organ-confined." },
-                { code: "T3", label: "T3 - Extraprostatic extension", desc: "Beyond capsule or seminal vesicles." },
-                { code: "T4", label: "T4 - Adjacent structures", desc: "Bladder neck, sphincter, rectum, or pelvic wall." }
-              ]
-            },
-            {
-              id: "N",
-              title: "Regional Lymph Nodes (N)",
-              options: [
-                { code: "N0", label: "N0 - No regional nodes", desc: "No pelvic node metastasis." },
-                { code: "N1", label: "N1 - Pelvic lymph nodes", desc: "Regional pelvic node(s) positive." }
-              ]
-            },
-            {
-              id: "M",
-              title: "Distant Metastasis (M)",
-              options: [
-                { code: "M0", label: "M0 - No distant spread", desc: "No distant metastasis." },
-                { code: "M1", label: "M1 - Distant metastasis", desc: "Non-regional nodes, bone, or other organs." }
-              ]
-            },
-            {
-              id: "PSA",
-              title: "Initial PSA Level (ng/mL)",
-              options: [
-                { code: "low", label: "PSA < 10 ng/mL", desc: "Low PSA risk." },
-                { code: "mid", label: "PSA 10 to < 20 ng/mL", desc: "Intermediate PSA risk." },
-                { code: "high", label: "PSA >= 20 ng/mL", desc: "High PSA risk." }
-              ]
-            },
-            {
-              id: "GG",
-              title: "Histologic Grade Group (Gleason)",
-              options: [
-                { code: "1", label: "Grade Group 1", desc: "Gleason <= 6" },
-                { code: "2", label: "Grade Group 2", desc: "Gleason 3+4 = 7" },
-                { code: "3", label: "Grade Group 3", desc: "Gleason 4+3 = 7" },
-                { code: "4", label: "Grade Group 4", desc: "Gleason 8" },
-                { code: "5", label: "Grade Group 5", desc: "Gleason 9-10" }
-              ]
-            }
-          ],
-          calculate: function (a) {
-            if (a.M === "M1") return "Stage IVB";
-            if (a.N === "N1") return "Stage IVA";
-            if (a.GG === "5") return "Stage IIIC";
-            if (a.T === "T3" || a.T === "T4") return "Stage IIIB";
-            if (a.PSA === "high" && a.GG !== "5") return "Stage IIIA";
-            if (a.GG === "3" || a.GG === "4") return "Stage IIC";
-            if (a.GG === "2") return "Stage IIB";
-            if (a.GG === "1" && (a.T === "T2" || a.PSA === "mid")) return "Stage IIA";
-            if (a.GG === "1" && a.T === "T1" && a.PSA === "low") return "Stage I";
-            return "Stage IIA (Verify cT2a vs cT2b/c)";
-          },
-          prognosis: {
-            "Stage I": { rate: "~99%+", desc: "Very low-risk localized disease." },
-            "Stage IIA": { rate: "~99%+", desc: "Excellent long-term survival." },
-            "Stage IIB": { rate: "~99%", desc: "Favorable intermediate-risk disease." },
-            "Stage IIC": { rate: "~98-99%", desc: "Localized higher-grade disease." },
-            "Stage IIIA": { rate: "~95-98%", desc: "Elevated PSA without distant spread." },
-            "Stage IIIB": { rate: "~90-95%", desc: "Locally advanced extraprostatic disease." },
-            "Stage IIIC": { rate: "~85-90%", desc: "Grade Group 5 localized disease." },
-            "Stage IVA": { rate: "~80-85%", desc: "Pelvic nodal involvement." },
-            "Stage IVB": { rate: "~30-35%", desc: "Distant metastatic disease." }
-          },
-          note: "Confirm clinical vs. pathological T2 sub-category with DRE and biopsy."
-        },
-        cervical: {
-          name: "Cervical Cancer",
-          subtitle: "AJCC / FIGO 2018 Aligned",
-          questions: [
-            {
-              id: "T",
-              title: "Primary Tumor Extent (T)",
-              options: [
-                { code: "T1a", label: "T1a - Microscopic (<= 5 mm)", desc: "Confined to cervix." },
-                { code: "T1b1", label: "T1b1 - > 5 mm, <= 2 cm", desc: "Confined to cervix." },
-                { code: "T1b2", label: "T1b2 - > 2 to <= 4 cm", desc: "Confined to cervix." },
-                { code: "T1b3", label: "T1b3 - > 4 cm", desc: "Confined to cervix." },
-                { code: "T2a", label: "T2a - Upper 2/3 vagina", desc: "No parametrial invasion." },
-                { code: "T2b", label: "T2b - Parametrial invasion", desc: "Invades parametrium." },
-                { code: "T3a", label: "T3a - Lower 1/3 vagina", desc: "No pelvic wall extension." },
-                { code: "T3b", label: "T3b - Pelvic wall / hydronephrosis", desc: "Extends to pelvic wall or blocks ureter." },
-                { code: "T4", label: "T4 - Bladder / rectum mucosa", desc: "Invades bladder or rectum mucosa." }
-              ]
-            },
-            {
-              id: "N",
-              title: "Regional Lymph Nodes (N)",
-              options: [
-                { code: "N0", label: "N0 - No nodes", desc: "No pelvic or para-aortic nodes." },
-                { code: "N1", label: "N1 - Pelvic nodes", desc: "Positive pelvic nodes (IIIC1)." },
-                { code: "N2", label: "N2 - Para-aortic nodes", desc: "Positive para-aortic nodes (IIIC2)." }
-              ]
-            },
-            {
-              id: "M",
-              title: "Distant Metastasis (M)",
-              options: [
-                { code: "M0", label: "M0 - No distant spread", desc: "No distant metastasis." },
-                { code: "M1", label: "M1 - Distant metastasis", desc: "Spread beyond true pelvis (IVB)." }
-              ]
-            }
-          ],
-          calculate: function (a) {
-            if (a.M === "M1") return "Stage IVB";
-            if (a.T === "T4") return "Stage IVA";
-            if (a.N === "N2") return "Stage IIIC2";
-            if (a.N === "N1") return "Stage IIIC1";
-            if (a.T === "T3b") return "Stage IIIB";
-            if (a.T === "T3a") return "Stage IIIA";
-            if (a.T === "T2b") return "Stage IIB";
-            if (a.T === "T2a") return "Stage IIA";
-            if (a.T === "T1b3") return "Stage IB3";
-            if (a.T === "T1b2") return "Stage IB2";
-            if (a.T === "T1b1") return "Stage IB1";
-            if (a.T === "T1a") return "Stage IA";
-            return "Stage Indeterminate";
-          },
-          prognosis: {
-            "Stage IA": { rate: "~95-98%", desc: "Microscopic localized disease." },
-            "Stage IB1": { rate: "~90-95%", desc: "Small localized tumor." },
-            "Stage IB2": { rate: "~85-90%", desc: "Localized tumor 2-4 cm." },
-            "Stage IB3": { rate: "~75-82%", desc: "Bulky localized tumor (> 4 cm)." },
-            "Stage IIA": { rate: "~70-78%", desc: "Upper vagina involvement." },
-            "Stage IIB": { rate: "~65-72%", desc: "Parametrial invasion." },
-            "Stage IIIA": { rate: "~50-60%", desc: "Lower vaginal involvement." },
-            "Stage IIIB": { rate: "~40-50%", desc: "Pelvic wall or hydronephrosis." },
-            "Stage IIIC1": { rate: "~55-65%", desc: "Pelvic node involvement." },
-            "Stage IIIC2": { rate: "~35-45%", desc: "Para-aortic node involvement." },
-            "Stage IVA": { rate: "~20-25%", desc: "Bladder or rectum mucosa invasion." },
-            "Stage IVB": { rate: "~15-20%", desc: "Distant metastatic disease." }
-          },
-          note: "FIGO 2018 / AJCC incorporates nodal status directly into Stage III."
-        },
-        headneck: {
-          name: "Head & Neck Cancer",
-          subtitle: "Oral Cavity / Larynx baseline (non-HPV)",
-          questions: [
-            {
-              id: "T",
-              title: "Primary Tumor Extent (T)",
-              options: [
-                { code: "Tis", label: "Tis - Carcinoma in situ", desc: "Confined to epithelium." },
-                { code: "T1", label: "T1 - <= 2 cm", desc: "Small localized primary tumor." },
-                { code: "T2", label: "T2 - > 2 cm to <= 4 cm", desc: "Moderate primary tumor." },
-                { code: "T3", label: "T3 - > 4 cm", desc: "Large primary tumor." },
-                { code: "T4a", label: "T4a - Moderately advanced local", desc: "Cortical bone, skin, or deep muscle." },
-                { code: "T4b", label: "T4b - Very advanced local", desc: "Masticator space, skull base, or carotid." }
-              ]
-            },
-            {
-              id: "N",
-              title: "Regional Lymph Nodes (N)",
-              options: [
-                { code: "N0", label: "N0 - No nodes", desc: "No regional lymph node metastasis." },
-                { code: "N1", label: "N1 - Single ipsilateral <= 3 cm", desc: "No extranodal extension." },
-                { code: "N2", label: "N2 - >3-6 cm / multiple / bilateral", desc: "No single node > 6 cm." },
-                { code: "N3", label: "N3 - > 6 cm or ENE(+)", desc: "Node > 6 cm or extranodal extension." }
-              ]
-            },
-            {
-              id: "M",
-              title: "Distant Metastasis (M)",
-              options: [
-                { code: "M0", label: "M0 - No distant spread", desc: "No distant metastasis." },
-                { code: "M1", label: "M1 - Distant metastasis", desc: "Spread to distant organs." }
-              ]
-            }
-          ],
-          calculate: function (a) {
-            if (a.M === "M1") return "Stage IVC";
-            if (a.T === "T4b" || a.N === "N3") return "Stage IVB";
-            if (a.T === "T4a" || a.N === "N2") return "Stage IVA";
-            if (a.T === "Tis" && a.N === "N0") return "Stage 0";
-            if (a.T === "T3" || a.N === "N1") return "Stage III";
-            if (a.T === "T2" && a.N === "N0") return "Stage II";
-            if (a.T === "T1" && a.N === "N0") return "Stage I";
-            return "Stage Indeterminate";
-          },
-          prognosis: {
-            "Stage 0": { rate: "~90%+", desc: "Pre-invasive carcinoma in situ." },
-            "Stage I": { rate: "~80-90%", desc: "Localized early disease." },
-            "Stage II": { rate: "~70-80%", desc: "Localized moderate-sized tumor." },
-            "Stage III": { rate: "~55-65%", desc: "Larger tumor or single-node spread." },
-            "Stage IVA": { rate: "~40-55%", desc: "Locally advanced or multi-node disease." },
-            "Stage IVB": { rate: "~25-35%", desc: "Very advanced or bulky/ENE disease." },
-            "Stage IVC": { rate: "~15-25%", desc: "Distant metastatic disease." }
-          },
-          note: "HPV/p16-positive oropharyngeal cancers use a separate staging system."
-        }
-      };
-
-      const state = { cancerKey: null, step: 0, answers: {} };
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function render() {
-        if (!state.cancerKey) {
-          progressEl.style.width = "10%";
-          const items = Object.entries(CANCER_DATA).map(function ([key, data]) {
-            return (
-              '<button type="button" class="btn-option" data-cancer="' + escapeHtml(key) + '">' +
-                '<strong>' + escapeHtml(data.name) + '</strong>' +
-                '<span>' + escapeHtml(data.subtitle) + '</span>' +
-              '</button>'
-            );
-          }).join("");
-
-          contentEl.innerHTML =
-            '<span class="step-label">Step 1</span>' +
-            '<h2>Select Cancer Type</h2>' +
-            '<div class="option-grid">' + items + '</div>';
-
-          contentEl.querySelectorAll("[data-cancer]").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-              state.cancerKey = btn.getAttribute("data-cancer");
-              state.step = 0;
-              state.answers = {};
-              render();
-            });
-          });
-          return;
-        }
-
-        const cancer = CANCER_DATA[state.cancerKey];
-        const total = cancer.questions.length;
-
-        if (state.step < total) {
-          const q = cancer.questions[state.step];
-          progressEl.style.width = (((state.step + 1) / (total + 1)) * 100) + "%";
-
-          const opts = q.options.map(function (opt) {
-            return (
-              '<button type="button" class="btn-option" data-code="' + escapeHtml(opt.code) + '">' +
-                '<strong>' + escapeHtml(opt.label) + '</strong>' +
-                '<span>' + escapeHtml(opt.desc) + '</span>' +
-              '</button>'
-            );
-          }).join("");
-
-          contentEl.innerHTML =
-            '<span class="step-label">' + escapeHtml(cancer.name) + ' &bull; Question ' + (state.step + 1) + ' of ' + total + '</span>' +
-            '<h2>' + escapeHtml(q.title) + '</h2>' +
-            '<div class="option-grid">' + opts + '</div>' +
-            '<button type="button" class="btn-secondary" id="back-btn">&larr; Back</button>';
-
-          contentEl.querySelectorAll("[data-code]").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-              state.answers[q.id] = btn.getAttribute("data-code");
-              state.step += 1;
-              render();
-            });
-          });
-
-          document.getElementById("back-btn").addEventListener("click", goBack);
-          return;
-        }
-
-        progressEl.style.width = "100%";
-        const finalStage = cancer.calculate(state.answers);
-        const prog = (cancer.prognosis && cancer.prognosis[finalStage]) || {
-          rate: "Varies by subgroup",
-          desc: "Exact prognosis requires pathology, biomarkers, and clinical review."
-        };
-
-        const badgeParts = [];
-        if (state.answers.Age) badgeParts.push(state.answers.Age === "under55" ? "Age<55" : "Age>=55");
-        if (state.answers.T) badgeParts.push(state.answers.Ulc ? state.answers.T + state.answers.Ulc : state.answers.T);
-        if (state.answers.N) badgeParts.push(state.answers.N);
-        if (state.answers.M) badgeParts.push(state.answers.M);
-        if (state.answers.G) badgeParts.push(state.answers.G);
-        if (state.answers.GG) badgeParts.push("GG" + state.answers.GG);
-        if (state.answers.PSA) badgeParts.push("PSA:" + state.answers.PSA);
-
-        contentEl.innerHTML =
-          '<span class="step-label">' + escapeHtml(cancer.name) + ' &bull; Result</span>' +
-          '<div class="result-box">' +
-            '<div style="font-size:0.85rem;color:#0369a1;font-weight:600;">Estimated Stage Group</div>' +
-            '<div class="result-stage">' + escapeHtml(finalStage) + '</div>' +
-            '<div class="tnm-badge">' + escapeHtml(badgeParts.join(" ")) + '</div>' +
-          '</div>' +
-          '<div class="prognosis-box">' +
-            '<div class="prognosis-title">Typical 5-Year Relative Survival</div>' +
-            '<div class="prognosis-rate">' + escapeHtml(prog.rate) + '</div>' +
-            '<div class="prognosis-desc">' + escapeHtml(prog.desc) + '</div>' +
-          '</div>' +
-          '<p class="note-text">' + escapeHtml(cancer.note) + '</p>' +
-          '<button type="button" class="btn-primary" id="restart-btn">Start Over / Change Cancer</button>' +
-          '<button type="button" class="btn-secondary" id="edit-btn">&larr; Edit Last Answer</button>';
-
-        document.getElementById("restart-btn").addEventListener("click", function () {
-          state.cancerKey = null;
-          state.step = 0;
-          state.answers = {};
-          render();
-        });
-        document.getElementById("edit-btn").addEventListener("click", goBack);
-      }
-
-      function goBack() {
-        if (state.step === 0) {
-          state.cancerKey = null;
-        } else {
-          state.step -= 1;
-        }
-        render();
-      }
-
-      render();
-    })();
-  </script>
+<div class="wrap">
+<header><h1>AJCC Cancer Stager</h1><p>9 Sites &bull; TNM, Breast Biomarkers &amp; 5-Yr Survival</p></header>
+<div class="card"><div class="bar"><div class="fill" id="fill"></div></div><div id="app">Loading...</div></div>
+<div class="disc"><strong>Educational Tool Only:</strong> 5-year relative survival figures are population averages, not individual predictions. Confirm exact staging and biomarkers with pathology and oncology teams.</div>
+</div>
+<script>
+(()=>{
+const app=document.getElementById("app"),fill=document.getElementById("fill");
+const qTNM=(t,n,m)=>[
+  {id:"T",title:"Primary Tumor (T)",opts:t},
+  {id:"N",title:"Regional Nodes (N)",opts:n},
+  {id:"M",title:"Distant Metastasis (M)",opts:m}
+];
+const D={
+  thyroid:{name:"Thyroid Cancer",sub:"Differentiated (AJCC 8th)",qs:[
+    {id:"Age",title:"Age at Diagnosis",opts:[{c:"u55",l:"Under 55",d:"Stage I or II"},{c:"55p",l:"55 or older",d:"Stage I-IVB"}]},
+    ...qTNM(
+      [{c:"T1",l:"T1 <=2cm",d:"Thyroid"},{c:"T2",l:"T2 >2-4cm",d:"Thyroid"},{c:"T3a",l:"T3a >4cm",d:"Thyroid"},{c:"T3b",l:"T3b Strap muscle",d:"Gross invasion"},{c:"T4a",l:"T4a Neck",d:"Larynx/trachea/RLN"},{c:"T4b",l:"T4b Spine/vessels",d:"Encasing vessels"}],
+      [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1a",l:"N1a Central",d:"Level VI/VII"},{c:"N1b",l:"N1b Lateral",d:"Level I-V/retropharyngeal"}],
+      [{c:"M0",l:"M0 None",d:"No distant spread"},{c:"M1",l:"M1 Distant",d:"Lung/bone/other"}]
+    )
+  ],calc:a=>a.Age==="u55"?(a.M==="M1"?"Stage II":"Stage I"):a.M==="M1"?"Stage IVB":a.T==="T4b"?"Stage IVA":a.T==="T4a"?"Stage III":(a.T==="T3a"||a.T==="T3b"||a.N!=="N0")?"Stage II":"Stage I",
+  prog:{"Stage I":["~98-99%+","Very favorable."],"Stage II":["~95-98% (<55) / ~85-95% (55+)","Generally strong outlook."],"Stage III":["~70-85%","Resection & RAI matter."],"Stage IVA":["~50-70%","Multimodal care."],"Stage IVB":["~35-55%","Varies by site & genetics."]},
+  note:"Differentiated thyroid baseline; medullary/anaplastic differ."},
+  sarcoma:{name:"Soft Tissue Sarcoma",sub:"Trunk/Extremities (AJCC 8th)",qs:[
+    ...qTNM(
+      [{c:"T1",l:"T1 <=5cm",d:"Small"},{c:"T2",l:"T2 >5-10cm",d:"Moderate"},{c:"T3",l:"T3 >10-15cm",d:"Large"},{c:"T4",l:"T4 >15cm",d:"Very large"}],
+      [{c:"N0",l:"N0 None",d:"No nodal spread"},{c:"N1",l:"N1 Positive",d:"Regional nodes"}],
+      [{c:"M0",l:"M0 None",d:"No distant spread"},{c:"M1",l:"M1 Distant",d:"Distant spread"}]
+    ),
+    {id:"G",title:"Grade (FNCLCC)",opts:[{c:"G1",l:"G1 Low",d:"Well-diff"},{c:"G2",l:"G2 Interm.",d:"Moderately diff"},{c:"G3",l:"G3 High",d:"Poorly diff"}]}
+  ],calc:a=>(a.M==="M1"||a.N==="N1")?"Stage IV":a.G==="G1"?(a.T==="T1"?"Stage IA":"Stage IB"):a.T==="T1"?"Stage II":a.T==="T2"?"Stage IIIA":"Stage IIIB",
+  prog:{"Stage IA":["~90%+","Low metastatic risk."],"Stage IB":["~80-85%","Watch local control."],"Stage II":["~70-75%","Margins/RT key."],"Stage IIIA":["~55-65%","Multimodal care."],"Stage IIIB":["~40-55%","Higher distant risk."],"Stage IV":["~15-25%","Subtype-dependent."]},
+  note:"Trunk/extremity sarcoma baseline."},
+  breast:{name:"Breast Cancer",sub:"AJCC 8th + ER/PR/HER2/Grade",qs:[
+    ...qTNM(
+      [{c:"Tis",l:"Tis In situ",d:"DCIS/Paget"},{c:"T1",l:"T1 <=2cm",d:"<=20mm"},{c:"T2",l:"T2 >2-5cm",d:"20-50mm"},{c:"T3",l:"T3 >5cm",d:">50mm"},{c:"T4",l:"T4 Wall/skin",d:"Chest wall/inflammatory"}],
+      [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 1-3",d:"Axillary"},{c:"N2",l:"N2 4-9/fixed",d:"Nodes"},{c:"N3",l:"N3 >=10/infra",d:"Extensive"}],
+      [{c:"M0",l:"M0 None",d:"No distant spread"},{c:"M1",l:"M1 Distant",d:"Metastatic"}]
+    ),
+    {id:"ER",title:"ER Status",opts:[{c:"ER+",l:"ER Positive",d:"Hormone receptor"},{c:"ER-",l:"ER Negative",d:"Non-ER"}]},
+    {id:"PR",title:"PR Status",opts:[{c:"PR+",l:"PR Positive",d:"Hormone receptor"},{c:"PR-",l:"PR Negative",d:"Non-PR"}]},
+    {id:"HER2",title:"HER2 Status",opts:[{c:"HER2-",l:"HER2 Negative",d:"Not amplified"},{c:"HER2+",l:"HER2 Positive",d:"Targeted eligible"}]},
+    {id:"G",title:"Grade",opts:[{c:"G1",l:"Grade 1",d:"Low"},{c:"G2",l:"Grade 2",d:"Intermediate"},{c:"G3",l:"Grade 3",d:"High"}]}
+  ],calc:a=>{
+    if(a.M==="M1")return"Stage IV";
+    if(a.T==="Tis"&&a.N==="N0")return"Stage 0";
+    const hr=a.ER==="ER+"||a.PR==="PR+",h2=a.HER2==="HER2+",tn=!hr&&!h2;
+    let s=a.N==="N3"?"Stage IIIC":a.T==="T4"?"Stage IIIB":(a.N==="N2"||(a.T==="T3"&&a.N==="N1"))?"Stage IIIA":((a.T==="T2"&&a.N==="N1")||(a.T==="T3"&&a.N==="N0"))?"Stage IIB":((a.T==="T1"&&a.N==="N1")||(a.T==="T2"&&a.N==="N0"))?"Stage IIA":"Stage IA";
+    if(tn&&a.G==="G3"&&(s==="Stage IIA"||s==="Stage IIB"))return"Stage IIIB (Biomarker-adj.)";
+    if(hr&&!h2&&a.G==="G1"&&(s==="Stage IIA"||s==="Stage IIB"))return"Stage IA/IB (Biomarker-adj.)";
+    if(h2&&s==="Stage IIIA")return"Stage IIB/IIIA (HER2+)";
+    return s;
+  },
+  prog:{"Stage 0":["~99%+","Non-invasive."],"Stage IA":["~98-99%","Early invasive."],"Stage IA/IB (Biomarker-adj.)":["~94-98%","HR+/HER2- low-grade shift."],"Stage IIA":["~90-95%","Subtype-guided therapy."],"Stage IIB":["~85-90%","Favorable outlook."],"Stage IIB/IIIA (HER2+)":["~80-90%","HER2-targeted benefit."],"Stage IIIA":["~75-85%","Neoadjuvant/adjuvant."],"Stage IIIB":["~65-75%","Local/regional."],"Stage IIIB (Biomarker-adj.)":["~45-65%","Higher early recurrence risk."],"Stage IIIC":["~55-65%","Extensive nodal."],"Stage IV":["~30-35%","Varies by HR/HER2/ADC."]},
+  note:"Simplified AJCC 8th biomarker shift; verify exact prognostic table & genomics."},
+  colon:{name:"Colon & Rectum",sub:"AJCC 8th / v9",qs:qTNM(
+    [{c:"Tis",l:"Tis In situ",d:"Mucosa"},{c:"T1",l:"T1 Submucosa",d:"Early"},{c:"T2",l:"T2 Muscularis",d:"Wall"},{c:"T3",l:"T3 Pericolorectal",d:"Through wall"},{c:"T4a",l:"T4a Peritoneum",d:"Visceral"},{c:"T4b",l:"T4b Organs",d:"Adjacent"}],
+    [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 1-3",d:"Nodes"},{c:"N2a",l:"N2a 4-6",d:"Nodes"},{c:"N2b",l:"N2b 7+",d:"Nodes"}],
+    [{c:"M0",l:"M0 None",d:"None"},{c:"M1a",l:"M1a 1 site",d:"Single organ"},{c:"M1b",l:"M1b 2+ sites",d:"Multiple"},{c:"M1c",l:"M1c Peritoneum",d:"Carc."}]
+  ),calc:a=>a.M==="M1a"?"Stage IVA":a.M==="M1b"?"Stage IVB":a.M==="M1c"?"Stage IVC":(a.T==="Tis"&&a.N==="N0")?"Stage 0":a.N==="N0"?(a.T==="T1"||a.T==="T2"?"Stage I":a.T==="T3"?"Stage IIA":a.T==="T4a"?"Stage IIB":"Stage IIC"):((a.T==="T1"||a.T==="T2")&&a.N==="N1")|| (a.T==="T1"&&a.N==="N2a")?"Stage IIIA":((a.T==="T3"||a.T==="T4a")&&a.N==="N1")||((a.T==="T2"||a.T==="T3")&&a.N==="N2a")||((a.T==="T1"||a.T==="T2")&&a.N==="N2b")?"Stage IIIB":"Stage IIIC",
+  prog:{"Stage 0":["~95%+","Local removal."],"Stage I":["~90-92%","Localized."],"Stage IIA":["~80-87%","T3N0."],"Stage IIB":["~70-75%","T4aN0."],"Stage IIC":["~60-65%","T4bN0."],"Stage IIIA":["~80-85%","Chemo helps."],"Stage IIIB":["~65-72%","Regional nodes."],"Stage IIIC":["~45-55%","Extensive."],"Stage IVA":["~15-20%","Single organ."],"Stage IVB":["~10-15%","Multi-organ."],"Stage IVC":["~8-12%","Peritoneal."]},
+  note:"Confirm exact node counts and MSI/MMR/RAS status."},
+  lung:{name:"Lung (NSCLC)",sub:"AJCC Version 9",qs:qTNM(
+    [{c:"Tis",l:"Tis In situ",d:"Pre-invasive"},{c:"T1",l:"T1 <=3cm",d:"Lung"},{c:"T2",l:"T2 >3-5cm",d:"Bronchus/pleura"},{c:"T3",l:"T3 >5-7cm",d:"Wall/nodule"},{c:"T4",l:"T4 >7cm/inv.",d:"Major"}],
+    [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 Hilar",d:"Ipsilateral"},{c:"N2a",l:"N2a 1 station",d:"Mediastinal"},{c:"N2b",l:"N2b 2+ stations",d:"Mediastinal"},{c:"N3",l:"N3 Contra/supra",d:"Contralateral"}],
+    [{c:"M0",l:"M0 None",d:"None"},{c:"M1a",l:"M1a Chest/eff.",d:"Thoracic"},{c:"M1b",l:"M1b 1 lesion",d:"Single"},{c:"M1c",l:"M1c Multiple",d:"Extrathoracic"}]
+  ),calc:a=>a.M==="M1c"?"Stage IVB":(a.M==="M1a"||a.M==="M1b")?"Stage IVA":(a.T==="Tis"&&a.N==="N0")?"Stage 0":a.N==="N3"?(a.T==="T3"||a.T==="T4"?"Stage IIIC":"Stage IIIB"):a.N==="N2b"?(a.T==="T3"||a.T==="T4"?"Stage IIIB":"Stage IIIA"):a.N==="N2a"?(a.T==="T1"?"Stage IIB":a.T==="T4"?"Stage IIIB":"Stage IIIA"):a.N==="N1"?(a.T==="T1"?"Stage IIA":a.T==="T2"?"Stage IIB":"Stage IIIA"):a.T==="T1"?"Stage IA":a.T==="T2"?"Stage IB / IIA":a.T==="T3"?"Stage IIB":"Stage IIIA",
+  prog:{"Stage 0":["~90%+","Pre-invasive."],"Stage IA":["~75-90%","Localized."],"Stage IB / IIA":["~60-70%","Early."],"Stage IIB":["~50-55%","Moderate."],"Stage IIIA":["~35-42%","Multimodal."],"Stage IIIB":["~20-30%","CRT + IO."],"Stage IIIC":["~13-20%","Extensive."],"Stage IVA":["~10-15%","Biomarker-driven."],"Stage IVB":["~5-10%","Targeted/IO."]},
+  note:"v9 splits N2a and N2b; molecular testing is essential."},
+  melanoma:{name:"Cutaneous Melanoma",sub:"AJCC 8th",qs:[
+    {id:"T",title:"Breslow Thickness",opts:[{c:"Tis",l:"Tis In situ",d:"Epidermis"},{c:"T1",l:"T1 <=1mm",d:"Thin"},{c:"T2",l:"T2 >1-2mm",d:"Intermediate"},{c:"T3",l:"T3 >2-4mm",d:"Thick"},{c:"T4",l:"T4 >4mm",d:"Very thick"}]},
+    {id:"U",title:"Ulceration",opts:[{c:"a",l:"Absent",d:"Non-ulcerated"},{c:"b",l:"Present",d:"Ulcerated"}]},
+    {id:"N",title:"Nodes",opts:[{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 1/in-transit",d:"Regional"},{c:"N2",l:"N2 2-3",d:"Nodes"},{c:"N3",l:"N3 4+/matted",d:"Nodes"}]},
+    {id:"M",title:"Distant",opts:[{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Present",d:"Distant"}]}
+  ],calc:a=>a.M==="M1"?"Stage IV":(a.T==="Tis"&&a.N==="N0")?"Stage 0":a.N!=="N0"?"Stage III (A-D)":(a.T==="T1"&&a.U==="a")?"Stage IA":((a.T==="T1"&&a.U==="b")||(a.T==="T2"&&a.U==="a"))?"Stage IB":((a.T==="T2"&&a.U==="b")||(a.T==="T3"&&a.U==="a"))?"Stage IIA":((a.T==="T3"&&a.U==="b")||(a.T==="T4"&&a.U==="a"))?"Stage IIB":"Stage IIC",
+  prog:{"Stage 0":["~99%+","In situ."],"Stage IA":["~98-99%","Thin."],"Stage IB":["~95-97%","Favorable."],"Stage IIA":["~90-94%","Intermediate."],"Stage IIB":["~85-87%","Higher risk."],"Stage IIC":["~80-82%","Thick ulcerated."],"Stage III (A-D)":["~35-90%","Depends on A-D."],"Stage IV":["~30-35%","IO improves survival."]},
+  note:"Stage III A-D depends on exact T, ulceration, and nodal detection."},
+  prostate:{name:"Prostate Cancer",sub:"AJCC 8th + PSA/GG",qs:[
+    ...qTNM(
+      [{c:"T1",l:"T1 Non-palpable",d:"DRE negative"},{c:"T2",l:"T2 Organ-confined",d:"Prostate"},{c:"T3",l:"T3 Extraprostatic",d:"Capsule/SV"},{c:"T4",l:"T4 Adjacent",d:"Bladder/rectum"}],
+      [{c:"N0",l:"N0 None",d:"Pelvic negative"},{c:"N1",l:"N1 Positive",d:"Pelvic nodes"}],
+      [{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Distant",d:"Bone/other"}]
+    ),
+    {id:"PSA",title:"PSA",opts:[{c:"low",l:"<10",d:"Low"},{c:"mid",l:"10-<20",d:"Mid"},{c:"high",l:">=20",d:"High"}]},
+    {id:"GG",title:"Grade Group",opts:[{c:"1",l:"GG 1",d:"<=6"},{c:"2",l:"GG 2",d:"3+4"},{c:"3",l:"GG 3",d:"4+3"},{c:"4",l:"GG 4",d:"8"},{c:"5",l:"GG 5",d:"9-10"}]}
+  ],calc:a=>a.M==="M1"?"Stage IVB":a.N==="N1"?"Stage IVA":a.GG==="5"?"Stage IIIC":(a.T==="T3"||a.T==="T4")?"Stage IIIB":a.PSA==="high"?"Stage IIIA":(a.GG==="3"||a.GG==="4")?"Stage IIC":a.GG==="2"?"Stage IIB":(a.GG==="1"&&(a.T==="T2"||a.PSA==="mid"))?"Stage IIA":"Stage I",
+  prog:{"Stage I":["~99%+","Very low risk."],"Stage IIA":["~99%+","Excellent."],"Stage IIB":["~99%","Favorable."],"Stage IIC":["~98-99%","Localized."],"Stage IIIA":["~95-98%","High PSA."],"Stage IIIB":["~90-95%","Extraprostatic."],"Stage IIIC":["~85-90%","GG 5."],"Stage IVA":["~80-85%","Pelvic nodes."],"Stage IVB":["~30-35%","Metastatic."]},
+  note:"Verify cT2 sub-category and NCCN risk group."},
+  cervical:{name:"Cervical Cancer",sub:"AJCC / FIGO 2018",qs:qTNM(
+    [{c:"T1a",l:"T1a <=5mm",d:"Microscopic"},{c:"T1b1",l:"T1b1 <=2cm",d:"Cervix"},{c:"T1b2",l:"T1b2 >2-4cm",d:"Cervix"},{c:"T1b3",l:"T1b3 >4cm",d:"Cervix"},{c:"T2a",l:"T2a Upper vag.",d:"No param."},{c:"T2b",l:"T2b Parametrial",d:"Invades"},{c:"T3a",l:"T3a Lower vag.",d:"No wall"},{c:"T3b",l:"T3b Wall/hydro",d:"Pelvic"},{c:"T4",l:"T4 Bladder/rect.",d:"Mucosa"}],
+    [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 Pelvic",d:"IIIC1"},{c:"N2",l:"N2 Para-aortic",d:"IIIC2"}],
+    [{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Distant",d:"IVB"}]
+  ),calc:a=>a.M==="M1"?"Stage IVB":a.T==="T4"?"Stage IVA":a.N==="N2"?"Stage IIIC2":a.N==="N1"?"Stage IIIC1":a.T==="T3b"?"Stage IIIB":a.T==="T3a"?"Stage IIIA":a.T==="T2b"?"Stage IIB":a.T==="T2a"?"Stage IIA":a.T==="T1b3"?"Stage IB3":a.T==="T1b2"?"Stage IB2":a.T==="T1b1"?"Stage IB1":"Stage IA",
+  prog:{"Stage IA":["~95-98%","Microscopic."],"Stage IB1":["~90-95%","Small."],"Stage IB2":["~85-90%","2-4cm."],"Stage IB3":["~75-82%","Bulky."],"Stage IIA":["~70-78%","Upper vagina."],"Stage IIB":["~65-72%","Parametrial."],"Stage IIIA":["~50-60%","Lower vagina."],"Stage IIIB":["~40-50%","Wall/hydro."],"Stage IIIC1":["~55-65%","Pelvic nodes."],"Stage IIIC2":["~35-45%","Para-aortic."],"Stage IVA":["~20-25%","Bladder/rectum."],"Stage IVB":["~15-20%","Metastatic."]},
+  note:"FIGO 2018 / AJCC nodal groupings."},
+  headneck:{name:"Head & Neck",sub:"Oral/Larynx non-HPV",qs:qTNM(
+    [{c:"Tis",l:"Tis In situ",d:"Epithelium"},{c:"T1",l:"T1 <=2cm",d:"Small"},{c:"T2",l:"T2 >2-4cm",d:"Moderate"},{c:"T3",l:"T3 >4cm",d:"Large"},{c:"T4a",l:"T4a Local+",d:"Bone/skin"},{c:"T4b",l:"T4b Very adv.",d:"Skull/carotid"}],
+    [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1",l:"N1 <=3cm",d:"1 ipsi"},{c:"N2",l:"N2 >3-6/multi",d:"Nodes"},{c:"N3",l:"N3 >6cm/ENE",d:"Advanced"}],
+    [{c:"M0",l:"M0 None",d:"None"},{c:"M1",l:"M1 Distant",d:"Metastatic"}]
+  ),calc:a=>a.M==="M1"?"Stage IVC":(a.T==="T4b"||a.N==="N3")?"Stage IVB":(a.T==="T4a"||a.N==="N2")?"Stage IVA":(a.T==="Tis"&&a.N==="N0")?"Stage 0":(a.T==="T3"||a.N==="N1")?"Stage III":a.T==="T2"?"Stage II":"Stage I",
+  prog:{"Stage 0":["~90%+","In situ."],"Stage I":["~80-90%","Early."],"Stage II":["~70-80%","Moderate."],"Stage III":["~55-65%","Regional."],"Stage IVA":["~40-55%","Multimodal."],"Stage IVB":["~25-35%","Very advanced."],"Stage IVC":["~15-25%","Metastatic."]},
+  note:"HPV/p16-positive oropharyngeal cancers use a separate staging system."}
+};
+const s={k:null,i:0,a:{}};
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const back=()=>{if(s.i===0)s.k=null;else s.i--;draw();};
+function draw(){
+  if(!s.k){
+    fill.style.width="10%";
+    app.innerHTML=`<span class="lbl">Step 1</span><h2>Select Cancer Type</h2><div class="grid">${Object.entries(D).map(([k,v])=>`<button type="button" class="opt" data-k="${k}"><strong>${esc(v.name)}</strong><span>${esc(v.sub)}</span></button>`).join("")}</div>`;
+    app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{s.k=b.dataset.k;s.i=0;s.a={};draw();});
+    return;
+  }
+  const c=D[s.k];
+  if(s.i<c.qs.length){
+    const q=c.qs[s.i];
+    fill.style.width=((s.i+1)/(c.qs.length+1))*100+"%";
+    app.innerHTML=`<span class="lbl">${esc(c.name)} &bull; ${s.i+1}/${c.qs.length}</span><h2>${esc(q.title)}</h2><div class="grid">${q.opts.map(o=>`<button type="button" class="opt" data-c="${esc(o.c)}"><strong>${esc(o.l)}</strong><span>${esc(o.d)}</span></button>`).join("")}</div><button type="button" class="sbtn" id="bk">&larr; Back</button>`;
+    app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{s.a[q.id]=b.dataset.c;s.i++;draw();});
+    document.getElementById("bk").onclick=back;
+    return;
+  }
+  fill.style.width="100%";
+  const stg=c.calc(s.a),p=c.prog[stg]||["Varies","Review pathology & biomarkers."];
+  const badge=Object.entries(s.a).map(([k,v])=>k==="Age"?(v==="u55"?"<55":"55+"):v).join(" ");
+  app.innerHTML=`<span class="lbl">${esc(c.name)} &bull; Result</span><div class="res"><div style="font-size:.82rem;color:#0369a1;font-weight:600">Estimated Stage</div><div class="stg">${esc(stg)}</div><div class="badge">${esc(badge)}</div></div><div class="prog"><div class="t">Typical 5-Year Relative Survival</div><div class="r">${esc(p[0])}</div><div class="d">${esc(p[1])}</div></div><p class="note">${esc(c.note)}</p><button type="button" class="pbtn" id="rs">Start Over</button><button type="button" class="sbtn" id="bk">&larr; Edit Last Answer</button>`;
+  document.getElementById("rs").onclick=()=>{s.k=null;s.i=0;s.a={};draw();};
+  document.getElementById("bk").onclick=back;
+}
+draw();
+})();
+</script>
 </body>
 </html>
-
