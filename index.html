@@ -181,7 +181,7 @@
   <div class="container">
     <header>
       <h1>AJCC Cancer Stager</h1>
-      <p>7 Cancer Sites • TNM &amp; Prognostic Guide</p>
+      <p>9 Cancer Sites • TNM &amp; Prognostic Guide</p>
     </header>
 
     <div class="card" id="app-card">
@@ -196,6 +196,115 @@
 
   <script>
     const CANCER_DATA = {
+      thyroid: {
+        name: "Thyroid Cancer",
+        subtitle: "Differentiated (AJCC 8th Ed. — Age & TNM)",
+        questions: [
+          {
+            id: "Age",
+            title: "Patient Age at Diagnosis",
+            options: [
+              { code: "under55", label: "Under 55 years old", desc: "Differentiated thyroid cancer uses only Stage I or II below age 55." },
+              { code: "55plus", label: "55 years or older", desc: "Uses Stage I through IVB based on T, N, and M categories." }
+            ]
+          },
+          {
+            id: "T",
+            title: "Primary Tumor Size & Extent (T)",
+            options: [
+              { code: "T1", label: "T1 — ≤ 2 cm", desc: "Confined to the thyroid gland." },
+              { code: "T2", label: "T2 — > 2 cm to ≤ 4 cm", desc: "Confined to the thyroid gland." },
+              { code: "T3a", label: "T3a — > 4 cm", desc: "Still confined to the thyroid gland." },
+              { code: "T3b", label: "T3b — Strap muscles", desc: "Gross invasion into strap muscles (sternohyoid, sternothyroid, thyrohyoid, omohyoid)." },
+              { code: "T4a", label: "T4a — Nearby neck structures", desc: "Gross invasion into subcutaneous tissue, larynx, trachea, esophagus, or recurrent laryngeal nerve." },
+              { code: "T4b", label: "T4b — Spine / major vessels", desc: "Gross invasion into prevertebral fascia or encasing carotid artery / mediastinal vessels." }
+            ]
+          },
+          {
+            id: "N",
+            title: "Regional Lymph Nodes (N)",
+            options: [
+              { code: "N0", label: "N0 — No nodes", desc: "No regional lymph node metastasis." },
+              { code: "N1a", label: "N1a — Central neck nodes", desc: "Level VI or VII (pretracheal, paratracheal, prelaryngeal)." },
+              { code: "N1b", label: "N1b — Lateral neck nodes", desc: "Unilateral, bilateral, or contralateral cervical (Level I–V) or retropharyngeal nodes." }
+            ]
+          },
+          {
+            id: "M",
+            title: "Distant Metastasis (M)",
+            options: [
+              { code: "M0", label: "M0 — No distant spread", desc: "No distant metastasis." },
+              { code: "M1", label: "M1 — Distant metastasis", desc: "Spread to distant organs such as lungs or bone." }
+            ]
+          }
+        ],
+        calculate: ({ Age, T, N, M }) => {
+          if (Age === "under55") {
+            return M === "M1" ? "Stage II" : "Stage I";
+          }
+          if (M === "M1") return "Stage IVB";
+          if (T === "T4b") return "Stage IVA";
+          if (T === "T4a") return "Stage III";
+          if (T === "T3a" || T === "T3b" || N === "N1a" || N === "N1b") return "Stage II";
+          if ((T === "T1" || T === "T2") && N === "N0") return "Stage I";
+          return "Stage Indeterminate";
+        },
+        note: "This uses AJCC 8th Edition rules for Differentiated (Papillary/Follicular) Thyroid Cancer. Medullary and Anaplastic thyroid cancers use separate staging criteria."
+      },
+
+      sarcoma: {
+        name: "Soft Tissue Sarcoma",
+        subtitle: "Trunk & Extremities (AJCC 8th Ed. — TNM + Grade)",
+        questions: [
+          {
+            id: "T",
+            title: "Primary Tumor Size (T)",
+            options: [
+              { code: "T1", label: "T1 — ≤ 5 cm", desc: "Tumor is 5 cm or smaller in greatest dimension." },
+              { code: "T2", label: "T2 — > 5 cm to ≤ 10 cm", desc: "Tumor is more than 5 cm up to 10 cm." },
+              { code: "T3", label: "T3 — > 10 cm to ≤ 15 cm", desc: "Tumor is more than 10 cm up to 15 cm." },
+              { code: "T4", label: "T4 — > 15 cm", desc: "Tumor is larger than 15 cm in greatest dimension." }
+            ]
+          },
+          {
+            id: "N",
+            title: "Regional Lymph Nodes (N)",
+            options: [
+              { code: "N0", label: "N0 — No regional nodes", desc: "No regional lymph node metastasis (or unknown)." },
+              { code: "N1", label: "N1 — Regional nodes positive", desc: "Metastasis in regional lymph node(s)." }
+            ]
+          },
+          {
+            id: "M",
+            title: "Distant Metastasis (M)",
+            options: [
+              { code: "M0", label: "M0 — No distant spread", desc: "No distant metastasis." },
+              { code: "M1", label: "M1 — Distant metastasis", desc: "Spread to distant organs (e.g., lungs, bone)." }
+            ]
+          },
+          {
+            id: "G",
+            title: "Histologic Grade (G)",
+            options: [
+              { code: "G1", label: "G1 — Low Grade", desc: "Well-differentiated, slower growing (FNCLCC Grade 1)." },
+              { code: "G2", label: "G2 — Intermediate Grade", desc: "Moderately differentiated (FNCLCC Grade 2)." },
+              { code: "G3", label: "G3 — High Grade", desc: "Poorly differentiated / aggressive (FNCLCC Grade 3)." }
+            ]
+          }
+        ],
+        calculate: ({ T, N, M, G }) => {
+          if (M === "M1" || N === "N1") return "Stage IV";
+          if (G === "G1") {
+            return T === "T1" ? "Stage IA" : "Stage IB";
+          }
+          if (T === "T1") return "Stage II";
+          if (T === "T2") return "Stage IIIA";
+          if (T === "T3" || T === "T4") return "Stage IIIB";
+          return "Stage Indeterminate";
+        },
+        note: "This uses AJCC 8th Edition rules for Soft Tissue Sarcoma of the Trunk and Extremities. Retroperitoneal, Head & Neck, visceral, and bone sarcomas use separate criteria."
+      },
+
       breast: {
         name: "Breast Cancer",
         subtitle: "Anatomic TNM (8th Ed. baseline)",
@@ -647,9 +756,11 @@
       progress.style.width = "100%";
       const finalStage = cancer.calculate(state.answers);
       let badgeParts = [];
+      if (state.answers.Age) badgeParts.push(state.answers.Age === "under55" ? "Age<55" : "Age≥55");
       if (state.answers.T) badgeParts.push(state.answers.Ulc ? `${state.answers.T}${state.answers.Ulc}` : state.answers.T);
       if (state.answers.N) badgeParts.push(state.answers.N);
       if (state.answers.M) badgeParts.push(state.answers.M);
+      if (state.answers.G) badgeParts.push(state.answers.G);
       if (state.answers.GG) badgeParts.push(`GG${state.answers.GG}`);
       if (state.answers.PSA) badgeParts.push(`PSA:${state.answers.PSA}`);
       const tnmString = badgeParts.join(" ");
