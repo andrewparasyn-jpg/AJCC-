@@ -53,7 +53,21 @@ const D={
       {c:"MTC",l:"Medullary (MTC)",d:"Calcitonin / RET-associated"},
       {c:"ATC",l:"Anaplastic (Undifferentiated)",d:"All cases are Stage IV"}
     ]},
-    {id:"Age",title:"Age (used for DTC only)",opts:[{c:"u55",l:"Under 55",d:"DTC Stage I or II"},{c:"55p",l:"55 or older",d:"DTC Stage I-IVB"}]},
+    {id:"Age",when:a=>a.Sub==="DTC",title:"Age at Diagnosis (DTC only)",opts:[
+      {c:"u55",l:"Under 55",d:"DTC Stage I or II"},
+      {c:"55p",l:"55 or older",d:"DTC Stage I-IVB"}
+    ]},
+    {id:"Calc",when:a=>a.Sub==="MTC",title:"Baseline Calcitonin Level (MTC)",opts:[
+      {c:"Calc:<20",l:"<20 pg/mL",d:"Low / near-normal (low nodal risk)"},
+      {c:"Calc:20-500",l:"20-500 pg/mL",d:"Elevated (evaluate central/lateral nodes)"},
+      {c:"Calc:>500",l:">500 pg/mL",d:"High (consider cross-sectional staging for distant spread)"},
+      {c:"Calc:Unk",l:"Unknown / Not done",d:"Pending lab result"}
+    ]},
+    {id:"RET",when:a=>a.Sub==="MTC",title:"RET Mutation Status (MTC)",opts:[
+      {c:"RET+",l:"RET Positive",d:"Germline (MEN2) or somatic RET alteration"},
+      {c:"RET-",l:"RET Negative",d:"No RET alteration detected"},
+      {c:"RET:Unk",l:"Unknown / Pending",d:"Genetic/molecular testing recommended"}
+    ]},
     ...qTNM(
       [{c:"T1",l:"T1 <=2cm",d:"Intrathyroidal"},{c:"T2",l:"T2 >2-4cm",d:"Intrathyroidal"},{c:"T3a",l:"T3a >4cm",d:"Intrathyroidal"},{c:"T3b",l:"T3b Strap muscle",d:"Gross invasion"},{c:"T4a",l:"T4a Neck",d:"Larynx/trachea/esoph./RLN"},{c:"T4b",l:"T4b Spine/vessels",d:"Prevertebral/carotid"}],
       [{c:"N0",l:"N0 None",d:"No nodes"},{c:"N1a",l:"N1a Central",d:"Level VI/VII"},{c:"N1b",l:"N1b Lateral",d:"Level I-V/retropharyngeal"}],
@@ -91,7 +105,7 @@ const D={
     "ATC Stage IVB":["~10-20% (1-yr) / <10% (5-yr)","Locally advanced/nodal ATC; test BRAF V600E."],
     "ATC Stage IVC":["~5-15% (1-yr) / <5% (5-yr)","Distant spread; urgent molecular testing (e.g. BRAF)."]
   },
-  note:"AJCC 8th Edition. DTC uses the Age <55 vs >=55 split; MTC and ATC do not."},
+  note:"AJCC 8th Edition. For MTC, Calcitonin & RET do not alter the anatomic stage group but guide workup, germline MEN2 counseling, and targeted therapy eligibility."},
   breast:{name:"Breast Cancer",sub:"AJCC 8th + ER/PR/HER2/Grade",qs:[
     ...qTNM(
       [{c:"Tis",l:"Tis In situ",d:"DCIS/Paget"},{c:"T1",l:"T1 <=2cm",d:"<=20mm"},{c:"T2",l:"T2 >2-5cm",d:"20-50mm"},{c:"T3",l:"T3 >5cm",d:">50mm"},{c:"T4",l:"T4 Wall/skin",d:"Chest wall/inflammatory"}],
@@ -190,7 +204,14 @@ const D={
 };
 const s={k:null,i:0,a:{}};
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-const back=()=>{if(s.i===0)s.k=null;else s.i--;draw();};
+const activeQs=()=>s.k?D[s.k].qs.filter(q=>!q.when||q.when(s.a)):[];
+const back=()=>{
+  if(s.i===0){s.k=null;draw();return;}
+  const qs=activeQs();
+  if(qs[s.i-1])delete s.a[qs[s.i-1].id];
+  s.i--;
+  draw();
+};
 function draw(){
   if(!s.k){
     fill.style.width="10%";
@@ -198,11 +219,11 @@ function draw(){
     app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{s.k=b.dataset.k;s.i=0;s.a={};draw();});
     return;
   }
-  const c=D[s.k];
-  if(s.i<c.qs.length){
-    const q=c.qs[s.i];
-    fill.style.width=((s.i+1)/(c.qs.length+1))*100+"%";
-    app.innerHTML=`<span class="lbl">${esc(c.name)} &bull; ${s.i+1}/${c.qs.length}</span><h2>${esc(q.title)}</h2><div class="grid">${q.opts.map(o=>`<button type="button" class="opt" data-c="${esc(o.c)}"><strong>${esc(o.l)}</strong><span>${esc(o.d)}</span></button>`).join("")}</div><button type="button" class="sbtn" id="bk">&larr; Back</button>`;
+  const c=D[s.k],qs=activeQs();
+  if(s.i<qs.length){
+    const q=qs[s.i];
+    fill.style.width=((s.i+1)/(qs.length+1))*100+"%";
+    app.innerHTML=`<span class="lbl">${esc(c.name)} &bull; ${s.i+1}/${qs.length}</span><h2>${esc(q.title)}</h2><div class="grid">${q.opts.map(o=>`<button type="button" class="opt" data-c="${esc(o.c)}"><strong>${esc(o.l)}</strong><span>${esc(o.d)}</span></button>`).join("")}</div><button type="button" class="sbtn" id="bk">&larr; Back</button>`;
     app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{s.a[q.id]=b.dataset.c;s.i++;draw();});
     document.getElementById("bk").onclick=back;
     return;
