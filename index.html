@@ -18,6 +18,9 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --accent: #e0f2fe;
+      --prog-bg: #f0fdf4;
+      --prog-border: #bbf7d0;
+      --prog-text: #166534;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
     }
@@ -126,11 +129,11 @@
 
     .result-box {
       text-align: center;
-      padding: 24px 16px;
+      padding: 22px 16px;
       background: var(--accent);
       border-radius: 14px;
       border: 2px solid var(--primary);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .result-stage {
@@ -149,6 +152,36 @@
       padding: 6px 12px;
       border-radius: 8px;
       margin-top: 8px;
+    }
+
+    .prognosis-box {
+      background: var(--prog-bg);
+      border: 1.5px solid var(--prog-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .prognosis-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--prog-text);
+      margin-bottom: 4px;
+    }
+
+    .prognosis-rate {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #14532d;
+      margin-bottom: 4px;
+    }
+
+    .prognosis-desc {
+      font-size: 0.85rem;
+      color: #166534;
+      line-height: 1.4;
     }
 
     .disclaimer {
@@ -181,7 +214,7 @@
   <div class="container">
     <header>
       <h1>AJCC Cancer Stager</h1>
-      <p>9 Cancer Sites • TNM &amp; Prognostic Guide</p>
+      <p>9 Cancer Sites • TNM &amp; 5-Year Prognosis</p>
     </header>
 
     <div class="card" id="app-card">
@@ -190,7 +223,7 @@
     </div>
 
     <div class="disclaimer">
-      <strong>Educational Tool Only:</strong> Cancer staging incorporates complex pathology, histologic grade, and biomarkers. This tool simplifies AJCC 8th Edition / Version 9 rules and must not replace official pathology or oncology evaluation.
+      <strong>Educational Tool Only:</strong> Survival rates are population averages (typically 5-year relative survival) and do not predict any individual's outcome. Exact staging and prognosis depend on pathology, biomarkers, age, overall health, and treatment response.
     </div>
   </div>
 
@@ -215,9 +248,9 @@
               { code: "T1", label: "T1 — ≤ 2 cm", desc: "Confined to the thyroid gland." },
               { code: "T2", label: "T2 — > 2 cm to ≤ 4 cm", desc: "Confined to the thyroid gland." },
               { code: "T3a", label: "T3a — > 4 cm", desc: "Still confined to the thyroid gland." },
-              { code: "T3b", label: "T3b — Strap muscles", desc: "Gross invasion into strap muscles (sternohyoid, sternothyroid, thyrohyoid, omohyoid)." },
-              { code: "T4a", label: "T4a — Nearby neck structures", desc: "Gross invasion into subcutaneous tissue, larynx, trachea, esophagus, or recurrent laryngeal nerve." },
-              { code: "T4b", label: "T4b — Spine / major vessels", desc: "Gross invasion into prevertebral fascia or encasing carotid artery / mediastinal vessels." }
+              { code: "T3b", label: "T3b — Strap muscles", desc: "Gross invasion into strap muscles." },
+              { code: "T4a", label: "T4a — Nearby neck structures", desc: "Subcutaneous tissue, larynx, trachea, esophagus, or recurrent laryngeal nerve." },
+              { code: "T4b", label: "T4b — Spine / major vessels", desc: "Prevertebral fascia or encasing carotid artery / mediastinal vessels." }
             ]
           },
           {
@@ -225,8 +258,8 @@
             title: "Regional Lymph Nodes (N)",
             options: [
               { code: "N0", label: "N0 — No nodes", desc: "No regional lymph node metastasis." },
-              { code: "N1a", label: "N1a — Central neck nodes", desc: "Level VI or VII (pretracheal, paratracheal, prelaryngeal)." },
-              { code: "N1b", label: "N1b — Lateral neck nodes", desc: "Unilateral, bilateral, or contralateral cervical (Level I–V) or retropharyngeal nodes." }
+              { code: "N1a", label: "N1a — Central neck nodes", desc: "Level VI or VII." },
+              { code: "N1b", label: "N1b — Lateral neck nodes", desc: "Level I–V or retropharyngeal nodes." }
             ]
           },
           {
@@ -239,9 +272,7 @@
           }
         ],
         calculate: ({ Age, T, N, M }) => {
-          if (Age === "under55") {
-            return M === "M1" ? "Stage II" : "Stage I";
-          }
+          if (Age === "under55") return M === "M1" ? "Stage II" : "Stage I";
           if (M === "M1") return "Stage IVB";
           if (T === "T4b") return "Stage IVA";
           if (T === "T4a") return "Stage III";
@@ -249,7 +280,14 @@
           if ((T === "T1" || T === "T2") && N === "N0") return "Stage I";
           return "Stage Indeterminate";
         },
-        note: "This uses AJCC 8th Edition rules for Differentiated (Papillary/Follicular) Thyroid Cancer. Medullary and Anaplastic thyroid cancers use separate staging criteria."
+        prognosis: {
+          "Stage I": { rate: "~98–99%+", desc: "Excellent long-term outlook; disease is very well controlled with standard therapy." },
+          "Stage II": { rate: "~95–98% (under 55) / ~85–95% (55+)", desc: "Generally very favorable prognosis, especially in younger patients." },
+          "Stage III": { rate: "~70–85%", desc: "Locally advanced disease; prognosis depends on completeness of surgical resection and RAI response." },
+          "Stage IVA": { rate: "~50–70%", desc: "Extensive local invasion; requires aggressive multimodal management." },
+          "Stage IVB": { rate: "~35–55%", desc: "Distant metastatic disease; outlook varies by site of metastasis and molecular profile." }
+        },
+        note: "This uses AJCC 8th Edition rules for Differentiated (Papillary/Follicular) Thyroid Cancer. Medullary and Anaplastic thyroid cancers use separate criteria."
       },
 
       sarcoma: {
@@ -260,10 +298,10 @@
             id: "T",
             title: "Primary Tumor Size (T)",
             options: [
-              { code: "T1", label: "T1 — ≤ 5 cm", desc: "Tumor is 5 cm or smaller in greatest dimension." },
+              { code: "T1", label: "T1 — ≤ 5 cm", desc: "Tumor is 5 cm or smaller." },
               { code: "T2", label: "T2 — > 5 cm to ≤ 10 cm", desc: "Tumor is more than 5 cm up to 10 cm." },
               { code: "T3", label: "T3 — > 10 cm to ≤ 15 cm", desc: "Tumor is more than 10 cm up to 15 cm." },
-              { code: "T4", label: "T4 — > 15 cm", desc: "Tumor is larger than 15 cm in greatest dimension." }
+              { code: "T4", label: "T4 — > 15 cm", desc: "Tumor is larger than 15 cm." }
             ]
           },
           {
@@ -286,7 +324,7 @@
             id: "G",
             title: "Histologic Grade (G)",
             options: [
-              { code: "G1", label: "G1 — Low Grade", desc: "Well-differentiated, slower growing (FNCLCC Grade 1)." },
+              { code: "G1", label: "G1 — Low Grade", desc: "Well-differentiated (FNCLCC Grade 1)." },
               { code: "G2", label: "G2 — Intermediate Grade", desc: "Moderately differentiated (FNCLCC Grade 2)." },
               { code: "G3", label: "G3 — High Grade", desc: "Poorly differentiated / aggressive (FNCLCC Grade 3)." }
             ]
@@ -294,15 +332,21 @@
         ],
         calculate: ({ T, N, M, G }) => {
           if (M === "M1" || N === "N1") return "Stage IV";
-          if (G === "G1") {
-            return T === "T1" ? "Stage IA" : "Stage IB";
-          }
+          if (G === "G1") return T === "T1" ? "Stage IA" : "Stage IB";
           if (T === "T1") return "Stage II";
           if (T === "T2") return "Stage IIIA";
           if (T === "T3" || T === "T4") return "Stage IIIB";
           return "Stage Indeterminate";
         },
-        note: "This uses AJCC 8th Edition rules for Soft Tissue Sarcoma of the Trunk and Extremities. Retroperitoneal, Head & Neck, visceral, and bone sarcomas use separate criteria."
+        prognosis: {
+          "Stage IA": { rate: "~90%+", desc: "Small, low-grade tumor; very favorable prognosis with complete surgical excision." },
+          "Stage IB": { rate: "~80–85%", desc: "Larger low-grade tumor; low metastatic potential though local recurrence monitoring is key." },
+          "Stage II": { rate: "~70–75%", desc: "Small but higher-grade tumor; surgical margins and often radiation influence outcomes." },
+          "Stage IIIA": { rate: "~55–65%", desc: "Intermediate-to-large high-grade sarcoma; multimodal care improves local and distant control." },
+          "Stage IIIB": { rate: "~40–55%", desc: "Large high-grade tumor; higher risk of distant (often pulmonary) metastasis." },
+          "Stage IV": { rate: "~15–25%", desc: "Nodal or distant metastatic disease; prognosis varies widely by histologic subtype." }
+        },
+        note: "This uses AJCC 8th Edition rules for Soft Tissue Sarcoma of the Trunk and Extremities."
       },
 
       breast: {
@@ -314,10 +358,10 @@
             title: "Primary Tumor Size & Extent (T)",
             options: [
               { code: "Tis", label: "Tis — Carcinoma in situ", desc: "DCIS or Paget disease with no invasive tumor." },
-              { code: "T1", label: "T1 — ≤ 2 cm", desc: "Tumor is 20 mm or smaller in greatest dimension." },
-              { code: "T2", label: "T2 — > 2 cm to ≤ 5 cm", desc: "Tumor is more than 20 mm but not more than 50 mm." },
-              { code: "T3", label: "T3 — > 5 cm", desc: "Tumor is more than 50 mm in greatest dimension." },
-              { code: "T4", label: "T4 — Chest wall / skin", desc: "Extension to chest wall, skin ulceration, edema, or inflammatory carcinoma." }
+              { code: "T1", label: "T1 — ≤ 2 cm", desc: "20 mm or smaller." },
+              { code: "T2", label: "T2 — > 2 cm to ≤ 5 cm", desc: "More than 20 mm up to 50 mm." },
+              { code: "T3", label: "T3 — > 5 cm", desc: "More than 50 mm." },
+              { code: "T4", label: "T4 — Chest wall / skin", desc: "Chest wall, skin ulceration, edema, or inflammatory carcinoma." }
             ]
           },
           {
@@ -325,17 +369,17 @@
             title: "Regional Lymph Nodes (N)",
             options: [
               { code: "N0", label: "N0 — No nodal metastasis", desc: "No regional lymph node metastases." },
-              { code: "N1", label: "N1 — 1–3 axillary nodes", desc: "Movable ipsilateral level I/II axillary nodes (or 1–3 nodes)." },
-              { code: "N2", label: "N2 — Fixed nodes / 4–9 nodes", desc: "Fixed/matted ipsilateral axillary nodes or 4–9 nodes." },
-              { code: "N3", label: "N3 — Infraclavicular / ≥ 10 nodes", desc: "Infraclavicular, supraclavicular, or ≥ 10 axillary lymph nodes." }
+              { code: "N1", label: "N1 — 1–3 axillary nodes", desc: "Movable ipsilateral level I/II axillary nodes." },
+              { code: "N2", label: "N2 — Fixed nodes / 4–9 nodes", desc: "Fixed/matted axillary nodes or 4–9 nodes." },
+              { code: "N3", label: "N3 — Infraclavicular / ≥ 10 nodes", desc: "Infraclavicular, supraclavicular, or ≥ 10 axillary nodes." }
             ]
           },
           {
             id: "M",
             title: "Distant Metastasis (M)",
             options: [
-              { code: "M0", label: "M0 — No distant spread", desc: "No clinical or radiographic evidence of distant metastases." },
-              { code: "M1", label: "M1 — Distant metastasis", desc: "Spread to distant organs (e.g., bone, liver, lung, brain)." }
+              { code: "M0", label: "M0 — No distant spread", desc: "No distant metastases." },
+              { code: "M1", label: "M1 — Distant metastasis", desc: "Spread to distant organs." }
             ]
           }
         ],
@@ -351,7 +395,17 @@
           if (T === "T1" && N === "N0") return "Stage IA";
           return "Requires Prognostic Factors";
         },
-        note: "AJCC Breast Cancer staging also integrates Grade, HER2, ER, PR, and multigene panel testing for final prognostic grouping."
+        prognosis: {
+          "Stage 0": { rate: "~99%+", desc: "Non-invasive disease (DCIS); near-complete cure rates with standard treatment." },
+          "Stage IA": { rate: "~98–99%", desc: "Very early invasive cancer; prognosis is excellent." },
+          "Stage IIA": { rate: "~90–95%", desc: "Early-stage disease; outcomes strongly influenced by ER/PR/HER2 status." },
+          "Stage IIB": { rate: "~85–90%", desc: "Favorable overall prognosis with modern systemic therapy." },
+          "Stage IIIA": { rate: "~75–85%", desc: "Locally advanced disease; neoadjuvant/adjuvant therapy significantly improves outcomes." },
+          "Stage IIIB": { rate: "~65–75%", desc: "Locally advanced with skin/chest wall involvement." },
+          "Stage IIIC": { rate: "~55–65%", desc: "Extensive regional nodal involvement; aggressive multimodal care recommended." },
+          "Stage IV": { rate: "~30–35%", desc: "Metastatic disease; survival continues to improve with targeted and endocrine therapies." }
+        },
+        note: "AJCC Breast Cancer staging also integrates Grade, HER2, ER, PR, and multigene panels for final prognostic grouping."
       },
 
       colon: {
@@ -362,12 +416,12 @@
             id: "T",
             title: "Depth of Tumor Invasion (T)",
             options: [
-              { code: "Tis", label: "Tis — Carcinoma in situ", desc: "Intramucosal carcinoma (lamina propria)." },
+              { code: "Tis", label: "Tis — Carcinoma in situ", desc: "Intramucosal carcinoma." },
               { code: "T1", label: "T1 — Submucosa", desc: "Invades submucosa." },
               { code: "T2", label: "T2 — Muscularis propria", desc: "Invades muscularis propria." },
-              { code: "T3", label: "T3 — Pericolorectal tissues", desc: "Invades through muscularis propria into pericolorectal tissues." },
-              { code: "T4a", label: "T4a — Visceral peritoneum", desc: "Invades through the visceral peritoneum." },
-              { code: "T4b", label: "T4b — Adjacent organs", desc: "Directly invades or adheres to adjacent organs." }
+              { code: "T3", label: "T3 — Pericolorectal tissues", desc: "Invades pericolorectal tissues." },
+              { code: "T4a", label: "T4a — Visceral peritoneum", desc: "Invades through visceral peritoneum." },
+              { code: "T4b", label: "T4b — Adjacent organs", desc: "Invades or adheres to adjacent organs." }
             ]
           },
           {
@@ -376,8 +430,8 @@
             options: [
               { code: "N0", label: "N0 — No nodes", desc: "No regional lymph node metastasis." },
               { code: "N1", label: "N1 — 1–3 nodes", desc: "1–3 regional lymph nodes positive (or tumor deposits)." },
-              { code: "N2a", label: "N2a — 4–6 nodes", desc: "Metastasis in 4–6 regional lymph nodes." },
-              { code: "N2b", label: "N2b — 7+ nodes", desc: "Metastasis in 7 or more regional lymph nodes." }
+              { code: "N2a", label: "N2a — 4–6 nodes", desc: "4–6 regional lymph nodes positive." },
+              { code: "N2b", label: "N2b — 7+ nodes", desc: "7 or more regional lymph nodes positive." }
             ]
           },
           {
@@ -387,7 +441,7 @@
               { code: "M0", label: "M0 — No distant spread", desc: "No distant metastasis." },
               { code: "M1a", label: "M1a — 1 site/organ", desc: "One organ without peritoneal metastasis." },
               { code: "M1b", label: "M1b — 2+ sites/organs", desc: "Two or more organs without peritoneal metastasis." },
-              { code: "M1c", label: "M1c — Peritoneum", desc: "Metastasis to peritoneal surface alone or with other organs." }
+              { code: "M1c", label: "M1c — Peritoneum", desc: "Peritoneal surface alone or with other organs." }
             ]
           }
         ],
@@ -409,6 +463,19 @@
           if ((T === "T1" || T === "T2") && N === "N2b") return "Stage IIIB";
           return "Stage IIIC";
         },
+        prognosis: {
+          "Stage 0": { rate: "~95%+", desc: "Confined to mucosa; typically cured with endoscopic or surgical removal." },
+          "Stage I": { rate: "~90–92%", desc: "Localized disease; surgery alone is usually curative." },
+          "Stage IIA": { rate: "~80–87%", desc: "Invasion through muscular wall without nodal spread." },
+          "Stage IIB": { rate: "~70–75%", desc: "Peritoneal surface involvement; higher-risk Stage II features may prompt adjuvant therapy." },
+          "Stage IIC": { rate: "~60–65%", desc: "Direct invasion of adjacent organs without lymph node spread." },
+          "Stage IIIA": { rate: "~80–85%", desc: "Early nodal involvement; surprisingly strong outcomes with surgery + chemotherapy." },
+          "Stage IIIB": { rate: "~65–72%", desc: "Regional nodal spread; adjuvant chemotherapy substantially improves survival." },
+          "Stage IIIC": { rate: "~45–55%", desc: "More extensive nodal involvement or T4 primary." },
+          "Stage IVA": { rate: "~15–20%", desc: "Single-organ metastasis; potentially higher if isolated liver/lung metastases are resectable." },
+          "Stage IVB": { rate: "~10–15%", desc: "Multiple distant organ metastases." },
+          "Stage IVC": { rate: "~8–12%", desc: "Peritoneal carcinomatosis." }
+        },
         note: "Confirm exact regional lymph node counts and peritoneal involvement on the surgical pathology report."
       },
 
@@ -420,11 +487,11 @@
             id: "T",
             title: "Primary Tumor Size & Extent (T)",
             options: [
-              { code: "Tis", label: "Tis — Carcinoma in situ", desc: "Adenocarcinoma or squamous cell carcinoma in situ." },
-              { code: "T1", label: "T1 — ≤ 3 cm", desc: "Tumor ≤ 3 cm surrounded by lung/visceral pleura." },
-              { code: "T2", label: "T2 — > 3 cm to ≤ 5 cm", desc: "Or involves main bronchus, visceral pleura, or partial atelectasis." },
-              { code: "T3", label: "T3 — > 5 cm to ≤ 7 cm", desc: "Or invades chest wall, pericardium, phrenic nerve, or same-lobe nodule." },
-              { code: "T4", label: "T4 — > 7 cm or major invasion", desc: "Diaphragm, mediastinum, heart, great vessels, trachea, or different ipsilateral lobe nodule." }
+              { code: "Tis", label: "Tis — Carcinoma in situ", desc: "In situ carcinoma." },
+              { code: "T1", label: "T1 — ≤ 3 cm", desc: "Surrounded by lung/visceral pleura." },
+              { code: "T2", label: "T2 — > 3 cm to ≤ 5 cm", desc: "Or main bronchus / visceral pleura." },
+              { code: "T3", label: "T3 — > 5 cm to ≤ 7 cm", desc: "Or chest wall / same-lobe nodule." },
+              { code: "T4", label: "T4 — > 7 cm or major invasion", desc: "Mediastinum, heart, trachea, or different ipsilateral lobe nodule." }
             ]
           },
           {
@@ -432,10 +499,10 @@
             title: "Regional Lymph Nodes (N)",
             options: [
               { code: "N0", label: "N0 — No nodes", desc: "No regional lymph node metastasis." },
-              { code: "N1", label: "N1 — Ipsilateral peribronchial / hilar", desc: "Spread to ipsilateral peribronchial and/or hilar nodes." },
-              { code: "N2a", label: "N2a — Single N2 station", desc: "Metastasis in a single ipsilateral mediastinal/subcarinal station." },
-              { code: "N2b", label: "N2b — Multiple N2 stations", desc: "Metastasis in multiple ipsilateral mediastinal/subcarinal stations." },
-              { code: "N3", label: "N3 — Contralateral / supraclavicular", desc: "Contralateral mediastinal, hilar, scalene, or supraclavicular nodes." }
+              { code: "N1", label: "N1 — Ipsilateral peribronchial / hilar", desc: "Ipsilateral hilar nodes." },
+              { code: "N2a", label: "N2a — Single N2 station", desc: "Single ipsilateral mediastinal/subcarinal station." },
+              { code: "N2b", label: "N2b — Multiple N2 stations", desc: "Multiple ipsilateral mediastinal/subcarinal stations." },
+              { code: "N3", label: "N3 — Contralateral / supraclavicular", desc: "Contralateral or supraclavicular nodes." }
             ]
           },
           {
@@ -443,9 +510,9 @@
             title: "Distant Metastasis (M)",
             options: [
               { code: "M0", label: "M0 — No distant spread", desc: "No distant metastasis." },
-              { code: "M1a", label: "M1a — Separate contralateral / effusion", desc: "Contralateral lobe, pleural/pericardial nodules, or malignant effusion." },
-              { code: "M1b", label: "M1b — Single extrathoracic lesion", desc: "Single extrathoracic metastasis in one organ." },
-              { code: "M1c", label: "M1c — Multiple extrathoracic lesions", desc: "Multiple extrathoracic metastases in one or more organs." }
+              { code: "M1a", label: "M1a — Contralateral / effusion", desc: "Contralateral lobe or malignant effusion." },
+              { code: "M1b", label: "M1b — Single extrathoracic lesion", desc: "Single metastasis in one organ." },
+              { code: "M1c", label: "M1c — Multiple extrathoracic lesions", desc: "Multiple extrathoracic metastases." }
             ]
           }
         ],
@@ -471,6 +538,17 @@
           if (T === "T4") return "Stage IIIA";
           return "Stage Indeterminate";
         },
+        prognosis: {
+          "Stage 0": { rate: "~90%+", desc: "Pre-invasive disease; excellent outcomes with local management." },
+          "Stage IA": { rate: "~75–90%", desc: "Small localized tumor; surgery or stereotactic radiation offers high cure rates." },
+          "Stage IB / IIA": { rate: "~60–70%", desc: "Early-stage disease; adjuvant therapy may be considered based on biomarkers." },
+          "Stage IIB": { rate: "~50–55%", desc: "Larger tumor or limited regional nodal spread." },
+          "Stage IIIA": { rate: "~35–42%", desc: "Locally advanced; multimodal care (surgery/chemo/immunotherapy) is standard." },
+          "Stage IIIB": { rate: "~20–30%", desc: "Usually treated with concurrent chemoradiation and consolidation immunotherapy." },
+          "Stage IIIC": { rate: "~13–20%", desc: "Extensive regional nodal disease." },
+          "Stage IVA": { rate: "~10–15%", desc: "Metastatic disease; survival varies considerably with EGFR/ALK/PD-L1 status." },
+          "Stage IVB": { rate: "~5–10%", desc: "Multiple distant metastases; targeted therapy or immunotherapy can significantly extend survival." }
+        },
         note: "AJCC Version 9 split N2 into N2a (single station) and N2b (multiple stations), adjusting stage groupings accordingly."
       },
 
@@ -484,16 +562,16 @@
             options: [
               { code: "Tis", label: "Tis — Melanoma in situ", desc: "Confined to the epidermis." },
               { code: "T1", label: "T1 — ≤ 1.0 mm", desc: "Thickness 1.0 mm or less." },
-              { code: "T2", label: "T2 — > 1.0 to 2.0 mm", desc: "Thickness greater than 1.0 mm up to 2.0 mm." },
-              { code: "T3", label: "T3 — > 2.0 to 4.0 mm", desc: "Thickness greater than 2.0 mm up to 4.0 mm." },
-              { code: "T4", label: "T4 — > 4.0 mm", desc: "Thickness greater than 4.0 mm." }
+              { code: "T2", label: "T2 — > 1.0 to 2.0 mm", desc: "1.0 to 2.0 mm." },
+              { code: "T3", label: "T3 — > 2.0 to 4.0 mm", desc: "2.0 to 4.0 mm." },
+              { code: "T4", label: "T4 — > 4.0 mm", desc: "Greater than 4.0 mm." }
             ]
           },
           {
             id: "Ulc",
             title: "Ulceration Status",
             options: [
-              { code: "a", label: "Without Ulceration (a)", desc: "No ulceration seen on pathology." },
+              { code: "a", label: "Without Ulceration (a)", desc: "No ulceration on pathology." },
               { code: "b", label: "With Ulceration (b)", desc: "Ulceration is present." }
             ]
           },
@@ -502,9 +580,9 @@
             title: "Regional Lymph Nodes (N)",
             options: [
               { code: "N0", label: "N0 — No nodal spread", desc: "No regional metastases." },
-              { code: "N1", label: "N1 — 1 node (or in-transit only)", desc: "1 tumor-involved node, or in-transit/satellite without nodes." },
+              { code: "N1", label: "N1 — 1 node (or in-transit only)", desc: "1 node or in-transit/satellite." },
               { code: "N2", label: "N2 — 2–3 nodes", desc: "2 or 3 tumor-involved nodes." },
-              { code: "N3", label: "N3 — ≥ 4 nodes", desc: "4+ tumor-involved nodes or matted nodes." }
+              { code: "N3", label: "N3 — ≥ 4 nodes", desc: "4+ nodes or matted nodes." }
             ]
           },
           {
@@ -512,7 +590,7 @@
             title: "Distant Metastasis (M)",
             options: [
               { code: "M0", label: "M0 — No distant spread", desc: "No distant metastasis." },
-              { code: "M1", label: "M1 — Distant metastasis", desc: "Spread to distant skin, lung, visceral organs, or CNS." }
+              { code: "M1", label: "M1 — Distant metastasis", desc: "Distant skin, lung, visceral, or CNS spread." }
             ]
           }
         ],
@@ -521,293 +599,4 @@
           if (T === "Tis" && N === "N0") return "Stage 0";
           if (N !== "N0") return "Stage III (Requires A–D subgrouping)";
           if (T === "T1" && Ulc === "a") return "Stage IA";
-          if ((T === "T1" && Ulc === "b") || (T === "T2" && Ulc === "a")) return "Stage IB";
-          if ((T === "T2" && Ulc === "b") || (T === "T3" && Ulc === "a")) return "Stage IIA";
-          if ((T === "T3" && Ulc === "b") || (T === "T4" && Ulc === "a")) return "Stage IIB";
-          if (T === "T4" && Ulc === "b") return "Stage IIC";
-          return "Stage Indeterminate";
-        },
-        note: "Stage III melanoma (A–D) depends on exact T category, ulceration, and clinical vs. occult nodal detection."
-      },
-
-      prostate: {
-        name: "Prostate Cancer",
-        subtitle: "AJCC 8th Ed. (TNM + PSA + Grade Group)",
-        questions: [
-          {
-            id: "T",
-            title: "Primary Tumor Extent (T)",
-            options: [
-              { code: "T1", label: "T1 — Clinically inapparent", desc: "Found incidentally (TURP) or via needle biopsy for high PSA; not palpable on DRE." },
-              { code: "T2", label: "T2 — Confined to prostate", desc: "Palpable or organ-confined disease (cT2a–c or pT2)." },
-              { code: "T3", label: "T3 — Extraprostatic extension", desc: "Extends beyond prostatic capsule (T3a) or invades seminal vesicles (T3b)." },
-              { code: "T4", label: "T4 — Adjacent structures", desc: "Invades bladder neck, external sphincter, rectum, or pelvic wall." }
-            ]
-          },
-          {
-            id: "N",
-            title: "Regional Lymph Nodes (N)",
-            options: [
-              { code: "N0", label: "N0 — No regional nodes", desc: "No pelvic lymph node metastasis." },
-              { code: "N1", label: "N1 — Pelvic lymph nodes", desc: "Metastasis in regional pelvic lymph node(s)." }
-            ]
-          },
-          {
-            id: "M",
-            title: "Distant Metastasis (M)",
-            options: [
-              { code: "M0", label: "M0 — No distant spread", desc: "No distant metastasis." },
-              { code: "M1", label: "M1 — Distant metastasis", desc: "Spread to non-regional nodes (M1a), bone (M1b), or other organs (M1c)." }
-            ]
-          },
-          {
-            id: "PSA",
-            title: "Initial PSA Level (ng/mL)",
-            options: [
-              { code: "low", label: "PSA < 10 ng/mL", desc: "Low PSA risk category." },
-              { code: "mid", label: "PSA 10 to < 20 ng/mL", desc: "Intermediate PSA risk category." },
-              { code: "high", label: "PSA ≥ 20 ng/mL", desc: "High PSA risk category." }
-            ]
-          },
-          {
-            id: "GG",
-            title: "Histologic Grade Group (Gleason)",
-            options: [
-              { code: "1", label: "Grade Group 1", desc: "Gleason score ≤ 6" },
-              { code: "2", label: "Grade Group 2", desc: "Gleason score 3+4 = 7" },
-              { code: "3", label: "Grade Group 3", desc: "Gleason score 4+3 = 7" },
-              { code: "4", label: "Grade Group 4", desc: "Gleason score 8" },
-              { code: "5", label: "Grade Group 5", desc: "Gleason score 9–10" }
-            ]
-          }
-        ],
-        calculate: ({ T, N, M, PSA, GG }) => {
-          if (M === "M1") return "Stage IVB";
-          if (N === "N1") return "Stage IVA";
-          if (GG === "5") return "Stage IIIC";
-          if (T === "T3" || T === "T4") return "Stage IIIB";
-          if (PSA === "high" && GG !== "5") return "Stage IIIA";
-          if (GG === "3" || GG === "4") return "Stage IIC";
-          if (GG === "2") return "Stage IIB";
-          if (GG === "1" && (T === "T2" || PSA === "mid")) return "Stage IIA";
-          if (GG === "1" && T === "T1" && PSA === "low") return "Stage I";
-          return "Stage IIA (Verify cT2a vs cT2b/c)";
-        },
-        note: "Note: For T2 + GG1 + PSA < 10, clinical cT2a is Stage I while cT2b/c or pT2 is Stage IIA/I. Always confirm with DRE and biopsy report."
-      },
-
-      cervical: {
-        name: "Cervical Cancer",
-        subtitle: "AJCC / FIGO 2018 Aligned",
-        questions: [
-          {
-            id: "T",
-            title: "Primary Tumor Extent (T)",
-            options: [
-              { code: "T1a", label: "T1a — Microscopic only (≤ 5 mm depth)", desc: "Confined to cervix, ≤ 5 mm invasion depth (IA1 ≤ 3 mm, IA2 > 3–5 mm)." },
-              { code: "T1b1", label: "T1b1 — > 5 mm depth, ≤ 2 cm", desc: "Confined to cervix, greatest dimension ≤ 2 cm." },
-              { code: "T1b2", label: "T1b2 — > 2 cm to ≤ 4 cm", desc: "Confined to cervix, greatest dimension > 2–4 cm." },
-              { code: "T1b3", label: "T1b3 — > 4 cm", desc: "Confined to cervix, greatest dimension > 4 cm." },
-              { code: "T2a", label: "T2a — Upper 2/3 of vagina", desc: "No parametrial invasion (IIA1 ≤ 4 cm, IIA2 > 4 cm)." },
-              { code: "T2b", label: "T2b — Parametrial invasion", desc: "Invades parametrium, not extending to pelvic wall." },
-              { code: "T3a", label: "T3a — Lower 1/3 of vagina", desc: "No extension to pelvic wall." },
-              { code: "T3b", label: "T3b — Pelvic wall / hydronephrosis", desc: "Extends to pelvic wall or blocks ureter(s)." },
-              { code: "T4", label: "T4 — Bladder / rectum mucosa", desc: "Invades mucosa of bladder or rectum (biopsy proven)." }
-            ]
-          },
-          {
-            id: "N",
-            title: "Regional Lymph Nodes (N)",
-            options: [
-              { code: "N0", label: "N0 — No nodes", desc: "No pelvic or para-aortic lymph node metastasis." },
-              { code: "N1", label: "N1 — Pelvic lymph nodes", desc: "Positive pelvic lymph nodes (Stage IIIC1)." },
-              { code: "N2", label: "N2 — Para-aortic lymph nodes", desc: "Positive para-aortic lymph nodes (Stage IIIC2)." }
-            ]
-          },
-          {
-            id: "M",
-            title: "Distant Metastasis (M)",
-            options: [
-              { code: "M0", label: "M0 — No distant spread", desc: "No distant metastasis." },
-              { code: "M1", label: "M1 — Distant metastasis", desc: "Spread beyond true pelvis / distant organs (Stage IVB)." }
-            ]
-          }
-        ],
-        calculate: ({ T, N, M }) => {
-          if (M === "M1") return "Stage IVB";
-          if (T === "T4") return "Stage IVA";
-          if (N === "N2") return "Stage IIIC2";
-          if (N === "N1") return "Stage IIIC1";
-          if (T === "T3b") return "Stage IIIB";
-          if (T === "T3a") return "Stage IIIA";
-          if (T === "T2b") return "Stage IIB";
-          if (T === "T2a") return "Stage IIA";
-          if (T === "T1b3") return "Stage IB3";
-          if (T === "T1b2") return "Stage IB2";
-          if (T === "T1b1") return "Stage IB1";
-          if (T === "T1a") return "Stage IA";
-          return "Stage Indeterminate";
-        },
-        note: "FIGO 2018 / AJCC incorporates pelvic (IIIC1) and para-aortic (IIIC2) lymph node involvement directly into Stage III."
-      },
-
-      headneck: {
-        name: "Head & Neck Cancer",
-        subtitle: "Oral Cavity / Larynx baseline (non-HPV)",
-        questions: [
-          {
-            id: "T",
-            title: "Primary Tumor Extent (T)",
-            options: [
-              { code: "Tis", label: "Tis — Carcinoma in situ", desc: "Confined to epithelium." },
-              { code: "T1", label: "T1 — ≤ 2 cm", desc: "Small localized primary tumor (DOI ≤ 5 mm for oral cavity)." },
-              { code: "T2", label: "T2 — > 2 cm to ≤ 4 cm", desc: "Moderate primary tumor (or > 5–10 mm DOI for oral cavity)." },
-              { code: "T3", label: "T3 — > 4 cm", desc: "Large primary tumor (or > 10 mm DOI for oral cavity)." },
-              { code: "T4a", label: "T4a — Moderately advanced local", desc: "Invades adjacent structures (e.g., cortical bone, skin, deep muscle)." },
-              { code: "T4b", label: "T4b — Very advanced local", desc: "Invades masticator space, skull base, or encases carotid artery." }
-            ]
-          },
-          {
-            id: "N",
-            title: "Regional Lymph Nodes (N)",
-            options: [
-              { code: "N0", label: "N0 — No nodes", desc: "No regional lymph node metastasis." },
-              { code: "N1", label: "N1 — Single ipsilateral ≤ 3 cm", desc: "No extranodal extension (ENE-)." },
-              { code: "N2", label: "N2 — Single >3–6 cm / multiple / bilateral", desc: "No single node > 6 cm, ENE(-)." },
-              { code: "N3", label: "N3 — > 6 cm or ENE(+)", desc: "Any node > 6 cm or with extranodal extension." }
-            ]
-          },
-          {
-            id: "M",
-            title: "Distant Metastasis (M)",
-            options: [
-              { code: "M0", label: "M0 — No distant spread", desc: "No distant metastasis." },
-              { code: "M1", label: "M1 — Distant metastasis", desc: "Spread to distant organs (e.g., lungs, bone)." }
-            ]
-          }
-        ],
-        calculate: ({ T, N, M }) => {
-          if (M === "M1") return "Stage IVC";
-          if (T === "T4b" || N === "N3") return "Stage IVB";
-          if (T === "T4a" || N === "N2") return "Stage IVA";
-          if (T === "Tis" && N === "N0") return "Stage 0";
-          if (T === "T3" || N === "N1") return "Stage III";
-          if (T === "T2" && N === "N0") return "Stage II";
-          if (T === "T1" && N === "N0") return "Stage I";
-          return "Stage Indeterminate";
-        },
-        note: "HPV/p16-positive oropharyngeal cancers and nasopharyngeal cancers use completely distinct AJCC 8th Edition staging systems."
-      }
-    };
-
-    let state = {
-      cancerKey: null,
-      step: 0,
-      answers: {}
-    };
-
-    function render() {
-      const content = document.getElementById("content");
-      const progress = document.getElementById("progress");
-
-      if (!state.cancerKey) {
-        progress.style.width = "10%";
-        let html = `<span class="step-label">Step 1</span><h2>Select Cancer Type</h2><div class="option-grid">`;
-        for (const [key, data] of Object.entries(CANCER_DATA)) {
-          html += `
-            <button class="btn-option" onclick="selectCancer('${key}')">
-              <strong>${data.name}</strong>
-              <span>${data.subtitle}</span>
-            </button>
-          `;
-        }
-        html += `</div>`;
-        content.innerHTML = html;
-        return;
-      }
-
-      const cancer = CANCER_DATA[state.cancerKey];
-      const totalSteps = cancer.questions.length;
-
-      if (state.step < totalSteps) {
-        const q = cancer.questions[state.step];
-        progress.style.width = `${((state.step + 1) / (totalSteps + 1)) * 100}%`;
-        let html = `
-          <span class="step-label">${cancer.name} • Question ${state.step + 1} of ${totalSteps}</span>
-          <h2>${q.title}</h2>
-          <div class="option-grid">
-        `;
-        q.options.forEach(opt => {
-          html += `
-            <button class="btn-option" onclick="answer('${q.id}', '${opt.code}')">
-              <strong>${opt.label}</strong>
-              <span>${opt.desc}</span>
-            </button>
-          `;
-        });
-        html += `</div>
-          <button class="btn-secondary" onclick="goBack()">← Back</button>
-        `;
-        content.innerHTML = html;
-        return;
-      }
-
-      // Show Result
-      progress.style.width = "100%";
-      const finalStage = cancer.calculate(state.answers);
-      let badgeParts = [];
-      if (state.answers.Age) badgeParts.push(state.answers.Age === "under55" ? "Age<55" : "Age≥55");
-      if (state.answers.T) badgeParts.push(state.answers.Ulc ? `${state.answers.T}${state.answers.Ulc}` : state.answers.T);
-      if (state.answers.N) badgeParts.push(state.answers.N);
-      if (state.answers.M) badgeParts.push(state.answers.M);
-      if (state.answers.G) badgeParts.push(state.answers.G);
-      if (state.answers.GG) badgeParts.push(`GG${state.answers.GG}`);
-      if (state.answers.PSA) badgeParts.push(`PSA:${state.answers.PSA}`);
-      const tnmString = badgeParts.join(" ");
-
-      content.innerHTML = `
-        <span class="step-label">${cancer.name} • Result</span>
-        <div class="result-box">
-          <div style="font-size:0.85rem;color:#0369a1;font-weight:600;">Estimated Stage Group</div>
-          <div class="result-stage">${finalStage}</div>
-          <div class="tnm-badge">${tnmString}</div>
-        </div>
-        <p style="font-size:0.88rem;color:#334155;line-height:1.45;margin-bottom:14px;">
-          ${cancer.note}
-        </p>
-        <button class="btn-primary" onclick="restart()">Start Over / Change Cancer</button>
-        <button class="btn-secondary" onclick="goBack()">← Edit Last Answer</button>
-      `;
-    }
-
-    function selectCancer(key) {
-      state.cancerKey = key;
-      state.step = 0;
-      state.answers = {};
-      render();
-    }
-
-    function answer(id, code) {
-      state.answers[id] = code;
-      state.step++;
-      render();
-    }
-
-    function goBack() {
-      if (state.step === 0) {
-        state.cancerKey = null;
-      } else {
-        state.step--;
-      }
-      render();
-    }
-
-    function restart() {
-      state = { cancerKey: null, step: 0, answers: {} };
-      render();
-    }
-
-    render();
-  </script>
-</body>
-</html>
+          if ((T === "T1" && Ulc === "b") || (T === "T2" && Ulc === "a")) return "Stage IB
